@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Touchline — FPL Analytics Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          base: '#0a0b0f',
+          surface: '#14161d',
+          surface2: '#1b1e27',
+          surface3: '#20232e',
+          edge: '#262a36',
+          pitch: '#00e08c',
+          pitchdeep: '#00a86b',
+          violet: '#a78bfa',
+          amber: '#fbbf24',
+          sky: '#38bdf8',
+          emerald: '#34d399',
+          rose: '#fb7185',
+          ink: '#f2f3f6',
+          mutedink: '#8b90a3',
+        },
+        fontFamily: {
+          display: ['"Space Grotesk"', 'sans-serif'],
+          body: ['Inter', 'sans-serif'],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html, body { background: #0a0b0f; }
+  body { font-family: 'Inter', sans-serif; }
+  .font-display { font-family: 'Space Grotesk', sans-serif; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  ::-webkit-scrollbar { height: 8px; width: 8px; }
+  ::-webkit-scrollbar-track { background: #14161d; }
+  ::-webkit-scrollbar-thumb { background: #2c2f3b; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a3e4d; }
+
+  .scoreboard-chip {
+    background: linear-gradient(180deg, #14161d 0%, #0e0f14 100%);
+    border: 1px solid #262a36;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+
+  .pitch-field {
+    background-color: #063d2b;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.035) 0px,
+        rgba(255,255,255,0.035) 1px,
+        transparent 1px,
+        transparent 46px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(0,0,0,0.10) 0px,
+        rgba(0,0,0,0.10) 60px,
+        rgba(0,0,0,0) 60px,
+        rgba(0,0,0,0) 120px
+      );
+    position: relative;
+    border: 1px solid rgba(0,224,140,0.25);
+  }
+  .pitch-field::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 110px; height: 110px;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    border-radius: 9999px;
+    transform: translate(-50%, -50%);
+  }
+  .pitch-field::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    width: 70%;
+    height: 1.5px;
+    background: rgba(255,255,255,0.18);
+    transform: translateX(-50%);
+  }
+
+  .player-chip { transition: transform .15s ease, box-shadow .15s ease; }
+  .player-chip:hover { transform: translateY(-3px); }
+
+  .jersey {
+    clip-path: polygon(20% 0%, 35% 0%, 50% 12%, 65% 0%, 80% 0%, 100% 22%, 84% 38%, 78% 32%, 78% 100%, 22% 100%, 22% 32%, 16% 38%, 0% 22%);
+  }
+
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: #f2f3f6; }
+  .sort-arrow { display: inline-block; width: 10px; opacity: .5; }
+
+  input[type="range"] { -webkit-appearance: none; height: 4px; background: #262a36; border-radius: 999px; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 999px;
+    background: #00e08c; cursor: pointer; border: 2px solid #0a0b0f;
+  }
+
+  .status-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { animation: spin 0.9s linear infinite; }
+
+  .fade-in { animation: fadeIn .4s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+</style>
+</head>
+<body class="bg-base text-ink font-body min-h-screen">
+
+<!-- ===================== HEADER ===================== -->
+<header class="border-b border-edge bg-[#0d0e13]/90 backdrop-blur sticky top-0 z-30">
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-sm bg-pitch/10 border border-pitch/40 flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-pitch" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.5 6.5l2.8 2.8M14.7 14.7l2.8 2.8M6.5 17.5l2.8-2.8M14.7 9.3l2.8-2.8"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-display text-lg font-semibold tracking-tight leading-none">Touchline</h1>
+        <p class="text-[11px] text-mutedink leading-none mt-1">FPL analytics console</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="conn-indicator" class="hidden sm:flex items-center gap-1.5 text-xs text-mutedink px-2.5 py-1.5 rounded border border-edge bg-surface">
+        <span id="conn-dot" class="status-dot bg-mutedink"></span>
+        <span id="conn-text">Idle</span>
+      </span>
+      <button id="btn-settings" class="text-xs px-3 py-1.5 rounded border border-edge bg-surface hover:bg-surface2 text-mutedink hover:text-ink transition-colors">
+        Data source
+      </button>
+      <button id="btn-refresh" class="text-xs px-3 py-1.5 rounded bg-pitch text-[#052a1c] font-semibold hover:bg-emerald-300 transition-colors">
+        Refresh
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== SETTINGS / PROXY PANEL ===================== -->
+<div id="settings-panel" class="hidden border-b border-edge bg-surface">
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-5 text-sm text-mutedink space-y-3">
+    <p class="text-ink font-medium">Why a proxy?</p>
+    <p>The official FPL endpoint (<code class="text-pitch">fantasy.premierleague.com/api/bootstrap-static/</code>) does not send CORS headers, so a browser cannot call it directly from a page hosted elsewhere. Touchline routes the request through a public CORS relay automatically. If every public relay is down or rate-limited, run a two-line proxy of your own on your machine:</p>
+    <pre class="bg-[#0d0e13] border border-edge rounded p-3 overflow-x-auto text-[12px] leading-relaxed text-emerald-300">mkdir fpl-proxy &amp;&amp; cd fpl-proxy &amp;&amp; npm init -y
+npm install express node-fetch cors
+
+cat > proxy.js &lt;&lt; 'EOF'
+const express = require('express');
+const fetch = require('node-fetch');
+const cors = require('cors');
+const app = express();
+app.use(cors());
+app.get('/proxy', async (req, res) => {
+  try {
+    const r = await fetch(req.query.url);
+    res.json(await r.json());
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.listen(3001, () => console.log('Proxy live on http://localhost:3001/proxy?url='));
+EOF
+
+node proxy.js</pre>
+    <p>Then paste <code class="text-pitch">http://localhost:3001/proxy?url=</code> below and hit refresh.</p>
+    <div class="flex flex-col sm:flex-row gap-2 pt-1">
+      <input id="custom-proxy" type="text" placeholder="Custom proxy prefix, e.g. http://localhost:3001/proxy?url="
+        class="flex-1 bg-[#0d0e13] border border-edge rounded px-3 py-2 text-ink text-sm outline-none focus:border-pitch/60">
+      <button id="btn-use-proxy" class="px-4 py-2 rounded bg-surface2 border border-edge hover:border-pitch/50 text-ink text-sm transition-colors">Use this proxy &amp; refresh</button>
+      <button id="btn-clear-proxy" class="px-4 py-2 rounded border border-edge hover:border-rose/50 text-mutedink hover:text-rose text-sm transition-colors">Clear</button>
+    </div>
+  </div>
+</div>
+
+<main class="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+  <!-- ===================== FILE:// WARNING ===================== -->
+  <div id="file-warning" class="hidden border border-amber/30 bg-amber/10 text-amber rounded p-4 text-sm">
+    This page is open as a local <code>file://</code> address. Some browsers add extra network restrictions to pages
+    loaded this way, which can make every relay below fail even when your connection is fine. Serving it over
+    <code>http://localhost</code> instead avoids that — from the folder containing this file, run
+    <code class="text-ink">npx serve .</code> or <code class="text-ink">python3 -m http.server 8000</code>, then open
+    the address it prints.
+  </div>
+
+  <!-- ===================== STATUS / LOADING / ERROR ===================== -->
+  <div id="status-block" class="border border-edge bg-surface rounded p-6 flex items-center gap-4">
+    <svg id="status-spinner" class="w-5 h-5 text-pitch spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <p id="status-title" class="font-display font-medium">Connecting to the FPL API…</p>
+      <p id="status-sub" class="text-sm text-mutedink mt-0.5">Trying public relays in sequence.</p>
+    </div>
+  </div>
+
+  <!-- ===================== SCOREBOARD ===================== -->
+  <section id="scoreboard" class="hidden fade-in grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class="scoreboard-chip px-4 py-4">
+      <p class="text-[11px] text-mutedink">Players tracked</p>
+      <p id="stat-players" class="font-display text-2xl sm:text-3xl text-pitch tnum mt-1">—</p>
+    </div>
+    <div class="scoreboard-chip px-4 py-4">
+      <p class="text-[11px] text-mutedink">Clubs</p>
+      <p id="stat-teams" class="font-display text-2xl sm:text-3xl text-pitch tnum mt-1">—</p>
+    </div>
+    <div class="scoreboard-chip px-4 py-4">
+      <p class="text-[11px] text-mutedink">Current gameweek</p>
+      <p id="stat-gw" class="font-display text-2xl sm:text-3xl text-pitch tnum mt-1">—</p>
+    </div>
+    <div class="scoreboard-chip px-4 py-4">
+      <p class="text-[11px] text-mutedink">Data pulled</p>
+      <p id="stat-updated" class="font-display text-lg sm:text-xl text-ink tnum mt-1.5">—</p>
+    </div>
+  </section>
+
+  <!-- ===================== FIXTURES ===================== -->
+  <section id="fixtures-section" class="hidden fade-in space-y-4">
+    <div>
+      <h2 class="font-display text-xl font-semibold">Next fixtures</h2>
+      <p class="text-sm text-mutedink mt-1">Every club's next match, with a difficulty rating from the official FPL fixture data — greener means easier.</p>
+    </div>
+    <div id="fixtures-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
+  </section>
+
+  <!-- ===================== PREDICTED SQUAD ===================== -->
+  <section id="squad-section" class="hidden fade-in space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <h2 class="font-display text-xl font-semibold">Predicted top squad</h2>
+        <p class="text-sm text-mutedink mt-1">Ranked by value score — form and points-per-game from each player's history, then scaled by their next fixture's difficulty. Defenders and goalkeepers swing hardest since they lean on clean sheets; forwards swing less since they can still score against anyone.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="text-xs text-mutedink">Budget (£m)</label>
+        <input id="budget-input" type="number" step="0.1" min="80" max="100" value="100.0"
+          class="w-24 bg-surface border border-edge rounded px-2 py-1.5 text-sm text-ink outline-none focus:border-pitch/60 tnum">
+        <button id="btn-recompute" class="text-xs px-3 py-1.5 rounded bg-surface2 border border-edge hover:border-pitch/50 transition-colors">Recalculate</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4">
+      <!-- Pitch -->
+      <div class="pitch-field rounded-lg p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-4 relative z-10">
+          <span id="squad-formation" class="font-display text-sm text-white/90 bg-black/30 px-2.5 py-1 rounded">4-4-2</span>
+          <span id="squad-cost" class="font-display text-sm text-white/90 bg-black/30 px-2.5 py-1 rounded tnum">£0.0m / £100.0m</span>
+        </div>
+        <div id="pitch-rows" class="relative z-10 flex flex-col gap-5 sm:gap-7 py-2"></div>
+      </div>
+
+      <!-- Bench + summary -->
+      <div class="space-y-4">
+        <div class="border border-edge bg-surface rounded-lg p-4">
+          <p class="text-xs text-mutedink mb-3">Bench</p>
+          <div id="bench-list" class="space-y-2"></div>
+        </div>
+        <div class="border border-edge bg-surface rounded-lg p-4 text-sm space-y-2">
+          <div class="flex justify-between"><span class="text-mutedink">Squad cost</span><span id="sum-cost" class="tnum">£0.0m</span></div>
+          <div class="flex justify-between"><span class="text-mutedink">Remaining budget</span><span id="sum-remaining" class="tnum">£0.0m</span></div>
+          <div class="flex justify-between"><span class="text-mutedink">Combined value score</span><span id="sum-value" class="tnum">0.0</span></div>
+          <div class="flex justify-between"><span class="text-mutedink">Clubs represented</span><span id="sum-clubs" class="tnum">0</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FILTERS ===================== -->
+  <section id="filters-section" class="hidden fade-in space-y-4">
+    <h2 class="font-display text-xl font-semibold">Player database</h2>
+    <div class="border border-edge bg-surface rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="lg:col-span-2">
+        <label class="text-xs text-mutedink block mb-1.5">Search by name</label>
+        <input id="f-search" type="text" placeholder="e.g. Haaland, Salah…"
+          class="w-full bg-[#0d0e13] border border-edge rounded px-3 py-2 text-sm outline-none focus:border-pitch/60">
+      </div>
+      <div>
+        <label class="text-xs text-mutedink block mb-1.5">Position</label>
+        <select id="f-position" class="w-full bg-[#0d0e13] border border-edge rounded px-3 py-2 text-sm outline-none focus:border-pitch/60">
+          <option value="all">All positions</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-mutedink block mb-1.5">Team</label>
+        <select id="f-team" class="w-full bg-[#0d0e13] border border-edge rounded px-3 py-2 text-sm outline-none focus:border-pitch/60">
+          <option value="all">All clubs</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-mutedink block mb-1.5 flex justify-between">
+          <span>Max price</span>
+          <span id="f-price-label" class="text-pitch tnum">£15.0m</span>
+        </label>
+        <input id="f-price" type="range" min="35" max="150" value="150" step="1" class="w-full mt-3">
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TABLE ===================== -->
+  <section id="table-section" class="hidden fade-in space-y-3">
+    <div class="border border-edge bg-surface rounded-lg overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-edge text-left text-mutedink text-xs">
+              <th class="sortable px-4 py-3 whitespace-nowrap" data-key="web_name">Player <span class="sort-arrow"></span></th>
+              <th class="sortable px-4 py-3 whitespace-nowrap" data-key="team_short">Team <span class="sort-arrow"></span></th>
+              <th class="sortable px-4 py-3 whitespace-nowrap" data-key="pos_short">Pos <span class="sort-arrow"></span></th>
+              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="price">Price <span class="sort-arrow"></span></th>
+              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="total_points">Points <span class="sort-arrow"></span></th>
+              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="form">Form <span class="sort-arrow"></span></th>
+              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="goals_scored">Goals <span class="sort-arrow"></span></th>
+              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="assists">Assists <span class="sort-arrow"></span></th>
+              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="ict_index">ICT <span class="sort-arrow"></span></th>
+              <th class="sortable px-4 py-3 whitespace-nowrap" data-key="status">Status <span class="sort-arrow"></span></th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-edge"></tbody>
+        </table>
+      </div>
+      <div id="table-empty" class="hidden px-4 py-10 text-center text-mutedink text-sm">No players match these filters. Try widening the price range or clearing the search.</div>
+    </div>
+    <div class="flex items-center justify-between text-xs text-mutedink">
+      <span id="table-count">0 players</span>
+      <div class="flex items-center gap-2">
+        <button id="page-prev" class="px-3 py-1.5 rounded border border-edge hover:border-pitch/50 disabled:opacity-30 disabled:hover:border-edge transition-colors">Prev</button>
+        <span id="page-label" class="tnum">1 / 1</span>
+        <button id="page-next" class="px-3 py-1.5 rounded border border-edge hover:border-pitch/50 disabled:opacity-30 disabled:hover:border-edge transition-colors">Next</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="border-t border-edge mt-6">
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 text-xs text-mutedink flex flex-col sm:flex-row justify-between gap-2">
+    <span>Touchline draws live data from the official Fantasy Premier League API. Not affiliated with the Premier League.</span>
+    <span>Value score = (form × 0.6 + points-per-game × 0.4) × fixture difficulty (GK/DEF swing most, FWD least)</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // --------------------------------------------------------------------
+  // Config
+  // --------------------------------------------------------------------
+  const TARGET_URL = 'https://fantasy.premierleague.com/api/bootstrap-static/';
+  const FIXTURES_URL = 'https://fantasy.premierleague.com/api/fixtures/?future=1';
+  // corsproxy.io now requires an authenticated/localhost origin and thingproxy's
+  // domain no longer resolves, so neither works from a plain hosted page anymore.
+  // These three are the free relays that still serve arbitrary browser origins as of 2026.
+  const PUBLIC_PROXIES = [
+    { name: 'CodeTabs',   build: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
+    { name: 'cors.lol',   build: (u) => `https://api.cors.lol/url=${encodeURIComponent(u)}` },
+    { name: 'AllOrigins', build: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
+  ];
+  const PROXY_TIMEOUT_MS = 10000;
+
+  const POSITION_META = {
+    1: { short: 'GKP', label: 'Goalkeeper', color: '#fbbf24', need: 2 },
+    2: { short: 'DEF', label: 'Defender',   color: '#38bdf8', need: 5 },
+    3: { short: 'MID', label: 'Midfielder', color: '#34d399', need: 5 },
+    4: { short: 'FWD', label: 'Forward',    color: '#fb7185', need: 3 },
+  };
+
+  const DIFFICULTY_COLORS = {
+    1: '#22c55e',
+    2: '#4ade80',
+    3: '#fbbf24',
+    4: '#fb923c',
+    5: '#ef4444',
+  };
+  // How much a player's value score is scaled by their next fixture's difficulty.
+  // Defenders and goalkeepers lean heavily on clean sheets, so a tough fixture
+  // hurts them far more than it hurts a forward, who can still score off scraps.
+  const DIFFICULTY_MULTIPLIER = {
+    1: { 1: 1.30, 2: 1.15, 3: 1.0, 4: 0.80, 5: 0.60 }, // GKP — clean-sheet dependent
+    2: { 1: 1.30, 2: 1.15, 3: 1.0, 4: 0.80, 5: 0.60 }, // DEF — clean-sheet dependent
+    3: { 1: 1.15, 2: 1.075, 3: 1.0, 4: 0.925, 5: 0.85 }, // MID — moderate swing
+    4: { 1: 1.10, 2: 1.05, 3: 1.0, 4: 0.95, 5: 0.90 }, // FWD — can still score against anyone
+  };
+
+  const STATUS_META = {
+    a: { label: 'Available', color: '#34d399' },
+    d: { label: 'Doubtful',  color: '#fbbf24' },
+    i: { label: 'Injured',   color: '#fb7185' },
+    s: { label: 'Suspended', color: '#fb7185' },
+    u: { label: 'Unavailable', color: '#8b90a3' },
+    n: { label: 'On loan',   color: '#8b90a3' },
+  };
+
+  // --------------------------------------------------------------------
+  // State
+  // --------------------------------------------------------------------
+  const state = {
+    players: [],
+    teamsById: {},
+    fixtureMap: null,
+    customProxyPrefix: null,
+    budget: 100.0,
+    squad: null,
+    filters: { search: '', position: 'all', team: 'all', maxPrice: 15.0 },
+    sort: { key: 'total_points', dir: 'desc' },
+    page: 1,
+    pageSize: 20,
+  };
+
+  // --------------------------------------------------------------------
+  // DOM refs
+  // --------------------------------------------------------------------
+  const el = (id) => document.getElementById(id);
+  const statusBlock = el('status-block');
+  const statusTitle = el('status-title');
+  const statusSub = el('status-sub');
+  const statusSpinner = el('status-spinner');
+  const connDot = el('conn-dot');
+  const connText = el('conn-text');
+
+  // --------------------------------------------------------------------
+  // Data fetching
+  // --------------------------------------------------------------------
+  function setConn(state_, text) {
+    connText.textContent = text;
+    connDot.className = 'status-dot ' + (
+      state_ === 'ok' ? 'bg-pitch' : state_ === 'err' ? 'bg-rose' : state_ === 'busy' ? 'bg-amber' : 'bg-mutedink'
+    );
+  }
+
+  function setStatus(title, sub, mode) {
+    statusBlock.classList.remove('hidden');
+    statusTitle.textContent = title;
+    statusSub.textContent = sub || '';
+    if (mode === 'error') {
+      statusSpinner.classList.add('hidden');
+      statusBlock.classList.add('border-rose/40');
+    } else {
+      statusSpinner.classList.remove('hidden');
+      statusBlock.classList.remove('border-rose/40');
+    }
+  }
+
+  function hideStatus() {
+    statusBlock.classList.add('hidden');
+  }
+
+  async function attemptFetch(proxy, targetUrl, validate) {
+    const url = proxy.build(targetUrl);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), PROXY_TIMEOUT_MS);
+    try {
+      const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (validate && !validate(data)) throw new Error('Unexpected payload shape');
+      return data;
+    } catch (err) {
+      if (err.name === 'AbortError') throw new Error('Timed out');
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function getProxyAttempts() {
+    const attempts = [];
+    if (state.customProxyPrefix) {
+      attempts.push({ name: 'Custom proxy', build: (u) => state.customProxyPrefix + encodeURIComponent(u) });
+    }
+    attempts.push(...PUBLIC_PROXIES);
+    return attempts;
+  }
+
+  // Generic "try every proxy in order" helper, reused for bootstrap-static and fixtures.
+  async function fetchViaProxies(targetUrl, validate, onAttempt) {
+    let lastErr = null;
+    for (const proxy of getProxyAttempts()) {
+      try {
+        if (onAttempt) onAttempt(proxy.name);
+        const data = await attemptFetch(proxy, targetUrl, validate);
+        return { data, proxyName: proxy.name };
+      } catch (err) {
+        console.warn(`${proxy.name} failed:`, err.message);
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('All proxies failed');
+  }
+
+  async function loadData() {
+    setConn('busy', 'Connecting…');
+    setStatus('Connecting to the FPL API…', 'Trying public relays in sequence.');
+
+    try {
+      const { data, proxyName } = await fetchViaProxies(
+        TARGET_URL,
+        (d) => d && Array.isArray(d.elements),
+        (name) => setStatus('Connecting to the FPL API…', `Trying ${name}…`)
+      );
+      setConn('ok', `Live via ${proxyName}`);
+      hideStatus();
+      applyBootstrap(data);
+      loadFixtures(); // best-effort, doesn't block the main dashboard
+    } catch (err) {
+      setConn('err', 'Connection failed');
+      setStatus(
+        'Every relay was unreachable',
+        'Open "Data source" above for a two-minute local proxy you can run instead, then retry.',
+        'error'
+      );
+    }
+  }
+
+  async function loadFixtures() {
+    const section = el('fixtures-section');
+    try {
+      const { data } = await fetchViaProxies(FIXTURES_URL, (d) => Array.isArray(d));
+      const map = computeFixtureMap(data);
+      if (!map) {
+        section.classList.add('hidden');
+        return;
+      }
+      state.fixtureMap = map.byTeam;
+      applyFixtureAdjustment();
+      renderFixturesGrid(map.nextEvent, map.nextRoundFixtures);
+      section.classList.remove('hidden');
+      computeSquad(); // re-rank now that fixture difficulty is factored into value score
+    } catch (err) {
+      console.warn('Fixtures fetch failed:', err.message);
+      section.classList.add('hidden');
+    }
+  }
+
+  function applyBootstrap(data) {
+    const teamsById = {};
+    data.teams.forEach((t) => { teamsById[t.id] = t; });
+    state.teamsById = teamsById;
+
+    state.players = data.elements.map((p) => {
+      const meta = POSITION_META[p.element_type] || { short: '?', label: '?' };
+      const statusMeta = STATUS_META[p.status] || STATUS_META.u;
+      const gwPlayed = Math.max(1, Math.round((p.minutes || 0) / 90));
+      const form = parseFloat(p.form) || 0;
+      const totalPoints = p.total_points || 0;
+      const value = form * 0.6 + (totalPoints / gwPlayed) * 0.4;
+      return {
+        id: p.id,
+        web_name: p.web_name,
+        full_name: `${p.first_name} ${p.second_name}`,
+        team: p.team,
+        team_short: teamsById[p.team] ? teamsById[p.team].short_name : '???',
+        team_name: teamsById[p.team] ? teamsById[p.team].name : 'Unknown',
+        element_type: p.element_type,
+        pos_short: meta.short,
+        pos_label: meta.label,
+        price: (p.now_cost || 0) / 10,
+        total_points: totalPoints,
+        form: form,
+        goals_scored: p.goals_scored || 0,
+        assists: p.assists || 0,
+        ict_index: parseFloat(p.ict_index) || 0,
+        minutes: p.minutes || 0,
+        gwPlayed,
+        baseValue: value,
+        value,
+        nextOpponent: null,
+        status: p.status,
+        status_label: statusMeta.label,
+        status_color: statusMeta.color,
+        news: p.news || '',
+      };
+    });
+
+    // Header stats
+    el('stat-players').textContent = state.players.length.toLocaleString();
+    el('stat-teams').textContent = data.teams.length;
+    const currentEvent = data.events.find((e) => e.is_current) || data.events.find((e) => !e.finished) || data.events[data.events.length - 1];
+    el('stat-gw').textContent = currentEvent ? `GW ${currentEvent.id}` : '—';
+    el('stat-updated').textContent = new Date().toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+    el('scoreboard').classList.remove('hidden');
+    el('squad-section').classList.remove('hidden');
+    el('filters-section').classList.remove('hidden');
+    el('table-section').classList.remove('hidden');
+
+    populateFilterOptions(data.teams);
+    computeSquad();
+    renderTable();
+  }
+
+  // --------------------------------------------------------------------
+  // Fixture difficulty → value score adjustment
+  // --------------------------------------------------------------------
+  // Turns the raw fixtures list into { nextEvent, nextRoundFixtures, byTeam },
+  // where byTeam[teamId] = { opponentShort, isHome, difficulty (1 easy – 5 hard) }.
+  function computeFixtureMap(fixtures) {
+    const upcoming = fixtures
+      .filter((f) => !f.finished && f.event)
+      .sort((a, b) => (a.event - b.event) || (new Date(a.kickoff_time) - new Date(b.kickoff_time)));
+    if (!upcoming.length) return null;
+
+    const nextEvent = upcoming[0].event;
+    const nextRoundFixtures = upcoming.filter((f) => f.event === nextEvent);
+    const byTeam = {};
+    nextRoundFixtures.forEach((f) => {
+      const home = state.teamsById[f.team_h];
+      const away = state.teamsById[f.team_a];
+      byTeam[f.team_h] = { opponentShort: away ? away.short_name : '???', isHome: true, difficulty: f.team_h_difficulty || 3 };
+      byTeam[f.team_a] = { opponentShort: home ? home.short_name : '???', isHome: false, difficulty: f.team_a_difficulty || 3 };
+    });
+    return { nextEvent, nextRoundFixtures, byTeam };
+  }
+
+  // Applies a ±15% swing to each player's value score based on how hard their
+  // next fixture is, so "in-form but facing a tough match" and "average form but
+  // an easy match" both get reflected in the squad ranking, not just past stats.
+  function applyFixtureAdjustment() {
+    state.players.forEach((p) => {
+      const info = state.fixtureMap && state.fixtureMap[p.team];
+      if (info) {
+        const scale = DIFFICULTY_MULTIPLIER[p.element_type] || DIFFICULTY_MULTIPLIER[3];
+        p.value = p.baseValue * (scale[info.difficulty] || 1);
+        p.nextOpponent = info;
+      } else {
+        p.value = p.baseValue;
+        p.nextOpponent = null;
+      }
+    });
+  }
+
+  // --------------------------------------------------------------------
+  // Squad optimizer
+  // --------------------------------------------------------------------
+  function buildOptimalSquad(players, budget) {
+    const pools = {};
+    Object.keys(POSITION_META).forEach((pid) => {
+      pools[pid] = players
+        .filter((p) => String(p.element_type) === pid && p.status !== 'u')
+        .slice()
+        .sort((a, b) => b.value - a.value);
+    });
+
+    let squad = [];
+    const teamCount = {};
+
+    function canAdd(p) {
+      return (teamCount[p.team] || 0) < 3;
+    }
+
+    Object.keys(POSITION_META).forEach((pid) => {
+      const need = POSITION_META[pid].need;
+      let added = 0;
+      for (const p of pools[pid]) {
+        if (added >= need) break;
+        if (!canAdd(p)) continue;
+        squad.push(p);
+        teamCount[p.team] = (teamCount[p.team] || 0) + 1;
+        added++;
+      }
+    });
+
+    let totalCost = squad.reduce((s, p) => s + p.price, 0);
+
+    function findSwap() {
+      const byInefficiency = squad
+        .slice()
+        .sort((a, b) => (b.price - b.value * 2) - (a.price - a.value * 2));
+      for (const cur of byInefficiency) {
+        const pid = String(cur.element_type);
+        const teamWithout = Object.assign({}, teamCount);
+        teamWithout[cur.team] = (teamWithout[cur.team] || 1) - 1;
+        for (const alt of pools[pid]) {
+          if (squad.find((s) => s.id === alt.id)) continue;
+          if (alt.price >= cur.price) continue;
+          if ((teamWithout[alt.team] || 0) >= 3) continue;
+          return { out: cur, in: alt };
+        }
+      }
+      return null;
+    }
+
+    let guard = 0;
+    while (totalCost > budget && guard < 300) {
+      const swap = findSwap();
+      if (!swap) break;
+      squad = squad.filter((s) => s.id !== swap.out.id);
+      squad.push(swap.in);
+      teamCount[swap.out.team] -= 1;
+      teamCount[swap.in.team] = (teamCount[swap.in.team] || 0) + 1;
+      totalCost = totalCost - swap.out.price + swap.in.price;
+      guard++;
+    }
+
+    return { squad, totalCost, teamCount };
+  }
+
+  function pickStartingXI(squad) {
+    const byPos = (id) => squad.filter((p) => p.element_type === id).sort((a, b) => b.value - a.value);
+    const gk = byPos(1), def = byPos(2), mid = byPos(3), fwd = byPos(4);
+
+    let best = null;
+    for (let d = 3; d <= 5; d++) {
+      for (let m = 2; m <= 5; m++) {
+        const f = 10 - d - m;
+        if (f < 1 || f > 3) continue;
+        if (d > def.length || m > mid.length || f > fwd.length) continue;
+        const chosen = def.slice(0, d).concat(mid.slice(0, m), fwd.slice(0, f));
+        const total = chosen.reduce((s, p) => s + p.value, 0) + (gk[0] ? gk[0].value : 0);
+        if (!best || total > best.total) {
+          best = { total, formation: `${d}-${m}-${f}`, starting: [gk[0]].concat(chosen) };
+        }
+      }
+    }
+    if (!best) {
+      best = { total: 0, formation: '—', starting: squad.slice(0, 11) };
+    }
+    const startIds = new Set(best.starting.filter(Boolean).map((p) => p.id));
+    const bench = squad.filter((p) => !startIds.has(p.id));
+    bench.sort((a, b) => (a.element_type === 1 ? -1 : 0) - (b.element_type === 1 ? -1 : 0) || b.value - a.value);
+    return { starting: best.starting.filter(Boolean), bench, formation: best.formation };
+  }
+
+  function computeSquad() {
+    if (!state.players.length) return;
+    const { squad, totalCost, teamCount } = buildOptimalSquad(state.players, state.budget);
+    const { starting, bench, formation } = pickStartingXI(squad);
+    state.squad = { squad, totalCost, teamCount, starting, bench, formation };
+    renderSquad();
+  }
+
+  // --------------------------------------------------------------------
+  // Rendering: squad
+  // --------------------------------------------------------------------
+  function jerseySvg(color) {
+    return `<div class="jersey w-9 h-9 sm:w-10 sm:h-10" style="background:${color}"></div>`;
+  }
+
+  function playerChip(p, small) {
+    const meta = POSITION_META[p.element_type];
+    const size = small ? 'w-9 h-9 sm:w-10 sm:h-10' : 'w-10 h-10 sm:w-12 sm:h-12';
+    const opponentLine = p.nextOpponent
+      ? `<p class="text-[8px] sm:text-[9px] flex items-center justify-center gap-1 mt-0.5">
+           <span class="w-1.5 h-1.5 rounded-full inline-block" style="background:${DIFFICULTY_COLORS[p.nextOpponent.difficulty]}"></span>
+           <span class="text-white/60">${p.nextOpponent.isHome ? 'vs' : '@'} ${p.nextOpponent.opponentShort}</span>
+         </p>`
+      : '';
+    return `
+      <div class="player-chip flex flex-col items-center text-center w-[64px] sm:w-[78px]" title="${p.full_name} — ${p.team_name}">
+        <div class="${size} jersey shadow-lg" style="background:${meta.color}"></div>
+        <p class="text-[10px] sm:text-[11px] font-medium mt-1 leading-tight truncate w-full text-white">${p.web_name}</p>
+        <p class="text-[9px] sm:text-[10px] text-white/70 tnum">£${p.price.toFixed(1)}m</p>
+        <p class="text-[9px] sm:text-[10px] text-pitch tnum">${p.value.toFixed(1)} val</p>
+        ${opponentLine}
+      </div>`;
+  }
+
+  function renderSquad() {
+    if (!state.squad) return;
+    const { squad, totalCost, teamCount, starting, bench, formation } = state.squad;
+
+    el('squad-formation').textContent = formation;
+    el('squad-cost').textContent = `£${totalCost.toFixed(1)}m / £${state.budget.toFixed(1)}m`;
+    el('sum-cost').textContent = `£${totalCost.toFixed(1)}m`;
+    el('sum-remaining').textContent = `£${Math.max(0, state.budget - totalCost).toFixed(1)}m`;
+    el('sum-value').textContent = squad.reduce((s, p) => s + p.value, 0).toFixed(1);
+    el('sum-clubs').textContent = Object.keys(teamCount).filter((k) => teamCount[k] > 0).length;
+
+    // Pitch rows grouped by position, in attacking order FWD -> MID -> DEF -> GK
+    const rows = document.getElementById('pitch-rows');
+    const order = [4, 3, 2, 1];
+    rows.innerHTML = order
+      .map((posId) => {
+        const players = starting.filter((p) => p.element_type === posId);
+        if (!players.length) return '';
+        return `<div class="flex justify-center gap-3 sm:gap-6 flex-wrap">${players.map((p) => playerChip(p)).join('')}</div>`;
+      })
+      .join('');
+
+    const benchList = document.getElementById('bench-list');
+    benchList.innerHTML = bench
+      .map((p) => {
+        const meta = POSITION_META[p.element_type];
+        const oppTag = p.nextOpponent
+          ? `<span class="inline-flex items-center gap-1 ml-1">
+               <span class="w-1.5 h-1.5 rounded-full inline-block" style="background:${DIFFICULTY_COLORS[p.nextOpponent.difficulty]}"></span>
+               ${p.nextOpponent.isHome ? 'vs' : '@'} ${p.nextOpponent.opponentShort}
+             </span>`
+          : '';
+        return `
+        <div class="flex items-center gap-2.5 px-2 py-1.5 rounded bg-surface2 border border-edge">
+          <div class="w-6 h-6 jersey shrink-0" style="background:${meta.color}"></div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-medium truncate">${p.web_name}</p>
+            <p class="text-[10px] text-mutedink">${p.team_short} · ${meta.short}${oppTag}</p>
+          </div>
+          <p class="text-xs text-mutedink tnum">£${p.price.toFixed(1)}m</p>
+        </div>`;
+      })
+      .join('');
+  }
+
+  // --------------------------------------------------------------------
+  // Rendering: fixtures
+  // --------------------------------------------------------------------
+  function renderFixturesGrid(nextEvent, nextRound) {
+    const grid = el('fixtures-grid');
+    grid.innerHTML = nextRound
+      .map((f) => {
+        const home = state.teamsById[f.team_h];
+        const away = state.teamsById[f.team_a];
+        const homeName = home ? home.short_name : '???';
+        const awayName = away ? away.short_name : '???';
+        const kickoff = f.kickoff_time
+          ? new Date(f.kickoff_time).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' })
+          : 'TBC';
+        const hDiff = f.team_h_difficulty || 3;
+        const aDiff = f.team_a_difficulty || 3;
+        return `
+          <div class="border border-edge bg-surface rounded-lg p-3 flex flex-col gap-2">
+            <p class="text-[11px] text-mutedink">GW ${nextEvent} · ${kickoff}</p>
+            <div class="flex items-center justify-between text-sm font-medium">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full inline-block" style="background:${DIFFICULTY_COLORS[hDiff]}"></span>
+                ${homeName}
+              </span>
+              <span class="text-mutedink text-xs">vs</span>
+              <span class="flex items-center gap-1.5">
+                ${awayName}
+                <span class="w-2 h-2 rounded-full inline-block" style="background:${DIFFICULTY_COLORS[aDiff]}"></span>
+              </span>
+            </div>
+          </div>`;
+      })
+      .join('');
+  }
+
+  // --------------------------------------------------------------------
+  // Filters
+  // --------------------------------------------------------------------
+  function populateFilterOptions(teams) {
+    const posSelect = el('f-position');
+    posSelect.innerHTML =
+      '<option value="all">All positions</option>' +
+      Object.entries(POSITION_META).map(([id, m]) => `<option value="${id}">${m.label}</option>`).join('');
+
+    const teamSelect = el('f-team');
+    const sortedTeams = teams.slice().sort((a, b) => a.name.localeCompare(b.name));
+    teamSelect.innerHTML =
+      '<option value="all">All clubs</option>' +
+      sortedTeams.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+
+    const maxPrice = Math.max(...state.players.map((p) => p.price));
+    const priceInput = el('f-price');
+    priceInput.max = Math.ceil(maxPrice * 10);
+    priceInput.value = Math.ceil(maxPrice * 10);
+    state.filters.maxPrice = maxPrice;
+    el('f-price-label').textContent = `£${maxPrice.toFixed(1)}m`;
+  }
+
+  function getFilteredSortedPlayers() {
+    const { search, position, team, maxPrice } = state.filters;
+    let list = state.players.filter((p) => {
+      if (search && !(`${p.web_name} ${p.full_name}`.toLowerCase().includes(search.toLowerCase()))) return false;
+      if (position !== 'all' && String(p.element_type) !== String(position)) return false;
+      if (team !== 'all' && String(p.team) !== String(team)) return false;
+      if (p.price > maxPrice + 0.001) return false;
+      return true;
+    });
+
+    const { key, dir } = state.sort;
+    list = list.slice().sort((a, b) => {
+      let av = a[key], bv = b[key];
+      if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+      if (av < bv) return dir === 'asc' ? -1 : 1;
+      if (av > bv) return dir === 'asc' ? 1 : -1;
+      return 0;
+    });
+    return list;
+  }
+
+  // --------------------------------------------------------------------
+  // Rendering: table
+  // --------------------------------------------------------------------
+  function renderTable() {
+    const list = getFilteredSortedPlayers();
+    const totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
+    state.page = Math.min(state.page, totalPages);
+    const start = (state.page - 1) * state.pageSize;
+    const pageItems = list.slice(start, start + state.pageSize);
+
+    const tbody = el('table-body');
+    const emptyEl = el('table-empty');
+
+    if (!pageItems.length) {
+      tbody.innerHTML = '';
+      emptyEl.classList.remove('hidden');
+    } else {
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = pageItems
+        .map((p) => `
+          <tr class="hover:bg-surface2/60 transition-colors">
+            <td class="px-4 py-2.5">
+              <p class="font-medium">${p.web_name}</p>
+              <p class="text-[11px] text-mutedink">${p.full_name}</p>
+            </td>
+            <td class="px-4 py-2.5 text-mutedink">${p.team_short}</td>
+            <td class="px-4 py-2.5">
+              <span class="text-[11px] font-medium px-1.5 py-0.5 rounded" style="background:${POSITION_META[p.element_type].color}22; color:${POSITION_META[p.element_type].color}">${p.pos_short}</span>
+            </td>
+            <td class="px-4 py-2.5 text-right tnum">£${p.price.toFixed(1)}m</td>
+            <td class="px-4 py-2.5 text-right tnum font-medium">${p.total_points}</td>
+            <td class="px-4 py-2.5 text-right tnum">${p.form.toFixed(1)}</td>
+            <td class="px-4 py-2.5 text-right tnum">${p.goals_scored}</td>
+            <td class="px-4 py-2.5 text-right tnum">${p.assists}</td>
+            <td class="px-4 py-2.5 text-right tnum">${p.ict_index.toFixed(1)}</td>
+            <td class="px-4 py-2.5">
+              <span class="inline-flex items-center gap-1.5 text-xs" title="${p.news || ''}">
+                <span class="status-dot" style="background:${p.status_color}"></span>${p.status_label}
+              </span>
+            </td>
+          </tr>`)
+        .join('');
+    }
+
+    el('table-count').textContent = `${list.length.toLocaleString()} player${list.length === 1 ? '' : 's'}`;
+    el('page-label').textContent = `${state.page} / ${totalPages}`;
+    el('page-prev').disabled = state.page <= 1;
+    el('page-next').disabled = state.page >= totalPages;
+
+    document.querySelectorAll('th.sortable .sort-arrow').forEach((s) => (s.textContent = ''));
+    const activeTh = document.querySelector(`th[data-key="${state.sort.key}"] .sort-arrow`);
+    if (activeTh) activeTh.textContent = state.sort.dir === 'asc' ? '▲' : '▼';
+  }
+
+  // --------------------------------------------------------------------
+  // Events
+  // --------------------------------------------------------------------
+  el('btn-refresh').addEventListener('click', loadData);
+
+  el('btn-settings').addEventListener('click', () => {
+    el('settings-panel').classList.toggle('hidden');
+  });
+
+  el('btn-use-proxy').addEventListener('click', () => {
+    const val = el('custom-proxy').value.trim();
+    state.customProxyPrefix = val || null;
+    loadData();
+  });
+
+  el('btn-clear-proxy').addEventListener('click', () => {
+    el('custom-proxy').value = '';
+    state.customProxyPrefix = null;
+  });
+
+  el('budget-input').addEventListener('change', (e) => {
+    let v = parseFloat(e.target.value);
+    if (isNaN(v)) v = 100.0;
+    v = Math.max(80, Math.min(105, v));
+    e.target.value = v.toFixed(1);
+    state.budget = v;
+    computeSquad();
+  });
+
+  el('btn-recompute').addEventListener('click', computeSquad);
+
+  el('f-search').addEventListener('input', (e) => {
+    state.filters.search = e.target.value;
+    state.page = 1;
+    renderTable();
+  });
+
+  el('f-position').addEventListener('change', (e) => {
+    state.filters.position = e.target.value;
+    state.page = 1;
+    renderTable();
+  });
+
+  el('f-team').addEventListener('change', (e) => {
+    state.filters.team = e.target.value;
+    state.page = 1;
+    renderTable();
+  });
+
+  el('f-price').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10) / 10;
+    state.filters.maxPrice = v;
+    el('f-price-label').textContent = `£${v.toFixed(1)}m`;
+    state.page = 1;
+    renderTable();
+  });
+
+  document.querySelectorAll('th.sortable').forEach((th) => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.key;
+      if (state.sort.key === key) {
+        state.sort.dir = state.sort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sort.key = key;
+        state.sort.dir = 'desc';
+      }
+      renderTable();
+    });
+  });
+
+  el('page-prev').addEventListener('click', () => {
+    if (state.page > 1) { state.page--; renderTable(); }
+  });
+  el('page-next').addEventListener('click', () => {
+    state.page++; renderTable();
+  });
+
+  // --------------------------------------------------------------------
+  // Init
+  // --------------------------------------------------------------------
+  if (window.location.protocol === 'file:') {
+    el('file-warning').classList.remove('hidden');
+  }
+  loadData();
+})();
+</script>
+</body>
+</html>
