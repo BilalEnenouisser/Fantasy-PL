@@ -1,0 +1,10 @@
+{
+  "name": "touchline-fantasy-pl",
+  "version": "1.0.0",
+  "description": "Touchline Pro - Fantasy Premier League Dashboard & AI Squad Doctor",
+  "scripts": {
+    "start": "node fpl-proxy/proxy.js",
+    "proxy": "node fpl-proxy/proxy.js",
+    "install-all": "npm --prefix fpl-proxy install"
+  }
+}
