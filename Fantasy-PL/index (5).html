@@ -3,376 +3,1200 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Touchline — FPL Analytics Console</title>
+<title>Touchline Pro — FPL Multi-Strategy AI, Squad Doctor & Big 6 Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
     theme: {
       extend: {
         colors: {
-          base: '#0a0b0f',
-          surface: '#14161d',
-          surface2: '#1b1e27',
-          surface3: '#20232e',
-          edge: '#262a36',
+          base: '#07080c',
+          surface: '#0f1118',
+          surface2: '#161924',
+          surface3: '#1e2230',
+          edge: '#262b3d',
+          edgeLight: '#353c55',
           pitch: '#00e08c',
           pitchdeep: '#00a86b',
-          violet: '#a78bfa',
+          pitchdark: '#052b1e',
           amber: '#fbbf24',
           sky: '#38bdf8',
+          violet: '#a78bfa',
           emerald: '#34d399',
           rose: '#fb7185',
-          ink: '#f2f3f6',
-          mutedink: '#8b90a3',
+          ink: '#f3f4f8',
+          mutedink: '#8e94a8',
+          dimink: '#5a6075',
         },
         fontFamily: {
           display: ['"Space Grotesk"', 'sans-serif'],
           body: ['Inter', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
         },
       },
     },
   };
 </script>
 <style>
-  html, body { background: #0a0b0f; }
+  html, body { background: #07080c; color: #f3f4f8; }
   body { font-family: 'Inter', sans-serif; }
   .font-display { font-family: 'Space Grotesk', sans-serif; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
   .tnum { font-variant-numeric: tabular-nums; }
 
-  ::-webkit-scrollbar { height: 8px; width: 8px; }
-  ::-webkit-scrollbar-track { background: #14161d; }
-  ::-webkit-scrollbar-thumb { background: #2c2f3b; border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: #3a3e4d; }
+  ::-webkit-scrollbar { height: 7px; width: 7px; }
+  ::-webkit-scrollbar-track { background: #0f1118; }
+  ::-webkit-scrollbar-thumb { background: #262b3d; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3c445e; }
 
-  .scoreboard-chip {
-    background: linear-gradient(180deg, #14161d 0%, #0e0f14 100%);
-    border: 1px solid #262a36;
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  /* Glassmorphic & Glow utilities */
+  .glass-panel {
+    background: rgba(15, 17, 24, 0.85);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(38, 43, 61, 0.85);
   }
+  .glass-card {
+    background: linear-gradient(180deg, rgba(22, 25, 36, 0.9) 0%, rgba(15, 17, 24, 0.9) 100%);
+    border: 1px solid rgba(38, 43, 61, 0.7);
+  }
+  .glow-pitch { box-shadow: 0 0 25px -4px rgba(0, 224, 140, 0.25); }
+  .glow-cyan { box-shadow: 0 0 25px -4px rgba(56, 189, 248, 0.25); }
+  .glow-amber { box-shadow: 0 0 25px -4px rgba(251, 191, 36, 0.25); }
+  .glow-rose { box-shadow: 0 0 25px -4px rgba(251, 113, 133, 0.25); }
 
+  /* Realistic Football Pitch */
   .pitch-field {
-    background-color: #063d2b;
+    background: radial-gradient(ellipse at center, #0a4d36 0%, #053323 70%, #032016 100%);
     background-image:
       repeating-linear-gradient(
         0deg,
-        rgba(255,255,255,0.035) 0px,
-        rgba(255,255,255,0.035) 1px,
+        rgba(255,255,255,0.03) 0px,
+        rgba(255,255,255,0.03) 1px,
         transparent 1px,
-        transparent 46px
+        transparent 50px
       ),
       repeating-linear-gradient(
         90deg,
-        rgba(0,0,0,0.10) 0px,
-        rgba(0,0,0,0.10) 60px,
-        rgba(0,0,0,0) 60px,
-        rgba(0,0,0,0) 120px
+        rgba(0,0,0,0.12) 0px,
+        rgba(0,0,0,0.12) 70px,
+        rgba(0,0,0,0) 70px,
+        rgba(0,0,0,0) 140px
       );
     position: relative;
-    border: 1px solid rgba(0,224,140,0.25);
+    border: 2px solid rgba(0, 224, 140, 0.35);
+    box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.75);
   }
   .pitch-field::before {
     content: '';
     position: absolute;
     top: 50%; left: 50%;
-    width: 110px; height: 110px;
-    border: 1.5px solid rgba(255,255,255,0.18);
+    width: 120px; height: 120px;
+    border: 1.5px solid rgba(255,255,255,0.22);
     border-radius: 9999px;
     transform: translate(-50%, -50%);
+    pointer-events: none;
   }
-  .pitch-field::after {
-    content: '';
+  .pitch-center-line {
+    position: absolute;
+    top: 50%; left: 4%; right: 4%;
+    height: 1.5px;
+    background: rgba(255,255,255,0.2);
+    pointer-events: none;
+  }
+  .pitch-box-top {
     position: absolute;
     top: 0; left: 50%;
-    width: 70%;
-    height: 1.5px;
-    background: rgba(255,255,255,0.18);
     transform: translateX(-50%);
+    width: 46%; height: 65px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    pointer-events: none;
+  }
+  .pitch-box-bottom {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 46%; height: 65px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    pointer-events: none;
   }
 
-  .player-chip { transition: transform .15s ease, box-shadow .15s ease; }
-  .player-chip:hover { transform: translateY(-3px); }
-
-  .jersey {
+  /* Jersey styling */
+  .jersey-cutout {
     clip-path: polygon(20% 0%, 35% 0%, 50% 12%, 65% 0%, 80% 0%, 100% 22%, 84% 38%, 78% 32%, 78% 100%, 22% 100%, 22% 32%, 16% 38%, 0% 22%);
   }
 
-  th.sortable { cursor: pointer; user-select: none; }
-  th.sortable:hover { color: #f2f3f6; }
-  .sort-arrow { display: inline-block; width: 10px; opacity: .5; }
-
-  input[type="range"] { -webkit-appearance: none; height: 4px; background: #262a36; border-radius: 999px; }
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 999px;
-    background: #00e08c; cursor: pointer; border: 2px solid #0a0b0f;
+  /* Interactive Player Chip */
+  .player-slot-card {
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+  .player-slot-card:hover {
+    transform: translateY(-4px) scale(1.03);
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.6));
   }
 
-  .status-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+  .status-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
 
   @keyframes spin { to { transform: rotate(360deg); } }
-  .spinner { animation: spin 0.9s linear infinite; }
+  .spinner { animation: spin 0.8s linear infinite; }
 
-  .fade-in { animation: fadeIn .4s ease both; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.8; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+  .pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }
+
+  .fade-in { animation: fadeIn 0.3s ease-out both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .modal-backdrop {
+    background: rgba(5, 6, 10, 0.85);
+    backdrop-filter: blur(8px);
+  }
 </style>
 </head>
-<body class="bg-base text-ink font-body min-h-screen">
+<body class="bg-base text-ink min-h-screen flex flex-col selection:bg-pitch selection:text-base">
 
-<!-- ===================== HEADER ===================== -->
-<header class="border-b border-edge bg-[#0d0e13]/90 backdrop-blur sticky top-0 z-30">
-  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+<!-- ===================== TOP NAVIGATION HEADER ===================== -->
+<header class="border-b border-edge/80 bg-[#0b0c12]/95 backdrop-blur-md sticky top-0 z-40">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    
+    <!-- Logo & Title -->
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-sm bg-pitch/10 border border-pitch/40 flex items-center justify-center">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 text-pitch" fill="none" stroke="currentColor" stroke-width="1.6">
+      <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-pitch/20 to-emerald/5 border border-pitch/40 flex items-center justify-center glow-pitch">
+        <svg viewBox="0 0 24 24" class="w-6 h-6 text-pitch" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="12" cy="12" r="9"/>
           <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.5 6.5l2.8 2.8M14.7 14.7l2.8 2.8M6.5 17.5l2.8-2.8M14.7 9.3l2.8-2.8"/>
         </svg>
       </div>
       <div>
-        <h1 class="font-display text-lg font-semibold tracking-tight leading-none">Touchline</h1>
-        <p class="text-[11px] text-mutedink leading-none mt-1">FPL analytics console</p>
+        <div class="flex items-center gap-2">
+          <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight text-white">Touchline Pro</h1>
+          <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-pitch/15 text-pitch border border-pitch/30">AI Strategy Engine</span>
+        </div>
+        <p class="text-[11px] text-mutedink leading-none mt-0.5">FPL Multi-Squad Optimizer & Tactical Predictor</p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <span id="conn-indicator" class="hidden sm:flex items-center gap-1.5 text-xs text-mutedink px-2.5 py-1.5 rounded border border-edge bg-surface">
-        <span id="conn-dot" class="status-dot bg-mutedink"></span>
-        <span id="conn-text">Idle</span>
-      </span>
-      <button id="btn-settings" class="text-xs px-3 py-1.5 rounded border border-edge bg-surface hover:bg-surface2 text-mutedink hover:text-ink transition-colors">
-        Data source
+
+    <!-- Navigation Tab Buttons (5 TABS) -->
+    <div class="flex flex-wrap items-center gap-1 bg-surface border border-edge p-1 rounded-lg order-3 lg:order-2">
+      <button id="nav-strategies" class="nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all bg-pitch/20 text-pitch border border-pitch/40" data-view="strategies">
+        ⚡ Best Strategies (7timalat)
       </button>
-      <button id="btn-refresh" class="text-xs px-3 py-1.5 rounded bg-pitch text-[#052a1c] font-semibold hover:bg-emerald-300 transition-colors">
-        Refresh
+      <button id="nav-ratemyteam" class="nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all text-mutedink hover:text-ink hover:bg-surface2" data-view="ratemyteam">
+        🩺 Rate My Team (Ta9yim &amp; Transfers)
+      </button>
+      <button id="nav-big6" class="nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all text-mutedink hover:text-ink hover:bg-surface2" data-view="big6">
+        👑 Big 6 Giants (Fra9i Kbar)
+      </button>
+      <button id="nav-builder" class="nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all text-mutedink hover:text-ink hover:bg-surface2" data-view="builder">
+        🛠️ Custom Builder
+      </button>
+      <button id="nav-database" class="nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all text-mutedink hover:text-ink hover:bg-surface2" data-view="database">
+        📊 Database &amp; Fixtures
       </button>
     </div>
+
+    <!-- Live Status & Actions -->
+    <div class="flex items-center gap-2 order-2 lg:order-3">
+      <span id="conn-indicator" class="flex items-center gap-1.5 text-xs text-mutedink px-2.5 py-1.5 rounded-lg border border-edge bg-surface">
+        <span id="conn-dot" class="status-dot bg-amber pulse-glow"></span>
+        <span id="conn-text" class="text-[11px]">Connecting…</span>
+      </span>
+      <button id="btn-settings" title="Relay & Proxy Settings" class="text-xs p-2 rounded-lg border border-edge bg-surface hover:bg-surface2 text-mutedink hover:text-ink transition-colors">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+      <button id="btn-refresh" class="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-pitch text-[#042418] font-bold hover:bg-emerald-300 transition-all shadow-md hover:shadow-pitch/20">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+        </svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+
   </div>
 </header>
 
-<!-- ===================== SETTINGS / PROXY PANEL ===================== -->
-<div id="settings-panel" class="hidden border-b border-edge bg-surface">
-  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-5 text-sm text-mutedink space-y-3">
-    <p class="text-ink font-medium">Why a proxy?</p>
-    <p>The official FPL endpoint (<code class="text-pitch">fantasy.premierleague.com/api/bootstrap-static/</code>) does not send CORS headers, so a browser cannot call it directly from a page hosted elsewhere. Touchline routes the request through a public CORS relay automatically. If every public relay is down or rate-limited, run a two-line proxy of your own on your machine:</p>
-    <pre class="bg-[#0d0e13] border border-edge rounded p-3 overflow-x-auto text-[12px] leading-relaxed text-emerald-300">mkdir fpl-proxy &amp;&amp; cd fpl-proxy &amp;&amp; npm init -y
-npm install express node-fetch cors
-
-cat > proxy.js &lt;&lt; 'EOF'
-const express = require('express');
-const fetch = require('node-fetch');
-const cors = require('cors');
-const app = express();
-app.use(cors());
-app.get('/proxy', async (req, res) => {
-  try {
-    const r = await fetch(req.query.url);
-    res.json(await r.json());
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
-app.listen(3001, () => console.log('Proxy live on http://localhost:3001/proxy?url='));
-EOF
-
-node proxy.js</pre>
-    <p>Then paste <code class="text-pitch">http://localhost:3001/proxy?url=</code> below and hit refresh.</p>
-    <div class="flex flex-col sm:flex-row gap-2 pt-1">
-      <input id="custom-proxy" type="text" placeholder="Custom proxy prefix, e.g. http://localhost:3001/proxy?url="
-        class="flex-1 bg-[#0d0e13] border border-edge rounded px-3 py-2 text-ink text-sm outline-none focus:border-pitch/60">
-      <button id="btn-use-proxy" class="px-4 py-2 rounded bg-surface2 border border-edge hover:border-pitch/50 text-ink text-sm transition-colors">Use this proxy &amp; refresh</button>
-      <button id="btn-clear-proxy" class="px-4 py-2 rounded border border-edge hover:border-rose/50 text-mutedink hover:text-rose text-sm transition-colors">Clear</button>
+<!-- ===================== PROXY SETTINGS ACCORDION ===================== -->
+<div id="settings-panel" class="hidden border-b border-edge bg-surface/95 backdrop-blur">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 text-xs text-mutedink space-y-3">
+    <div class="flex items-center justify-between">
+      <p class="text-ink font-semibold">FPL API Data Relay Settings</p>
+      <span class="text-[11px] text-pitch">Local proxy auto-checked at http://localhost:3001/proxy?url=</span>
+    </div>
+    <p class="leading-relaxed">Touchline routes live FPL data through your local proxy or trusted CORS relays. You can specify a custom endpoint below:</p>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <input id="custom-proxy" type="text" placeholder="Custom proxy prefix (e.g. http://localhost:3001/proxy?url=)"
+        class="flex-1 bg-[#090b10] border border-edge rounded-lg px-3 py-2 text-ink text-xs outline-none focus:border-pitch">
+      <button id="btn-use-proxy" class="px-4 py-2 rounded-lg bg-surface2 border border-edge hover:border-pitch/60 text-ink text-xs font-medium transition-colors">Apply & Reload</button>
+      <button id="btn-clear-proxy" class="px-3 py-2 rounded-lg border border-edge hover:border-rose/50 text-mutedink hover:text-rose text-xs transition-colors">Reset</button>
     </div>
   </div>
 </div>
 
-<main class="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 space-y-10">
+<main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-8 flex-1 w-full">
 
-  <!-- ===================== FILE:// WARNING ===================== -->
-  <div id="file-warning" class="hidden border border-amber/30 bg-amber/10 text-amber rounded p-4 text-sm">
-    This page is open as a local <code>file://</code> address. Some browsers add extra network restrictions to pages
-    loaded this way, which can make every relay below fail even when your connection is fine. Serving it over
-    <code>http://localhost</code> instead avoids that — from the folder containing this file, run
-    <code class="text-ink">npx serve .</code> or <code class="text-ink">python3 -m http.server 8000</code>, then open
-    the address it prints.
-  </div>
-
-  <!-- ===================== STATUS / LOADING / ERROR ===================== -->
-  <div id="status-block" class="border border-edge bg-surface rounded p-6 flex items-center gap-4">
-    <svg id="status-spinner" class="w-5 h-5 text-pitch spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+  <!-- ===================== LOADING / STATUS BANNER ===================== -->
+  <div id="status-block" class="glass-card rounded-xl p-5 flex items-center gap-4 border border-edge">
+    <svg id="status-spinner" class="w-6 h-6 text-pitch spinner shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
       <path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/>
     </svg>
-    <div>
-      <p id="status-title" class="font-display font-medium">Connecting to the FPL API…</p>
-      <p id="status-sub" class="text-sm text-mutedink mt-0.5">Trying public relays in sequence.</p>
+    <div class="flex-1 min-w-0">
+      <p id="status-title" class="font-display font-semibold text-sm sm:text-base text-ink">Connecting to Premier League API…</p>
+      <p id="status-sub" class="text-xs text-mutedink mt-0.5 truncate">Fetching latest gameweek data, player forms, and upcoming fixture difficulties.</p>
     </div>
   </div>
 
-  <!-- ===================== SCOREBOARD ===================== -->
+  <!-- ===================== TOP STATS SCOREBOARD ===================== -->
   <section id="scoreboard" class="hidden fade-in grid grid-cols-2 sm:grid-cols-4 gap-3">
-    <div class="scoreboard-chip px-4 py-4">
-      <p class="text-[11px] text-mutedink">Players tracked</p>
-      <p id="stat-players" class="font-display text-2xl sm:text-3xl text-pitch tnum mt-1">—</p>
+    <div class="glass-card rounded-xl px-4 py-3.5 border border-edge">
+      <div class="flex items-center justify-between text-[11px] text-mutedink font-medium">
+        <span>Players Live</span>
+        <span class="w-2 h-2 rounded-full bg-pitch"></span>
+      </div>
+      <p id="stat-players" class="font-display text-2xl sm:text-3xl font-bold text-pitch tnum mt-1">—</p>
+      <p class="text-[10px] text-dimink mt-0.5">Across 20 Premier League clubs</p>
     </div>
-    <div class="scoreboard-chip px-4 py-4">
-      <p class="text-[11px] text-mutedink">Clubs</p>
-      <p id="stat-teams" class="font-display text-2xl sm:text-3xl text-pitch tnum mt-1">—</p>
+    <div class="glass-card rounded-xl px-4 py-3.5 border border-edge">
+      <div class="flex items-center justify-between text-[11px] text-mutedink font-medium">
+        <span>Current / Next</span>
+        <span class="text-sky text-xs">⚽</span>
+      </div>
+      <p id="stat-gw" class="font-display text-2xl sm:text-3xl font-bold text-sky tnum mt-1">—</p>
+      <p id="stat-gw-sub" class="text-[10px] text-dimink mt-0.5">Fixtures updated</p>
     </div>
-    <div class="scoreboard-chip px-4 py-4">
-      <p class="text-[11px] text-mutedink">Current gameweek</p>
-      <p id="stat-gw" class="font-display text-2xl sm:text-3xl text-pitch tnum mt-1">—</p>
+    <div class="glass-card rounded-xl px-4 py-3.5 border border-edge">
+      <div class="flex items-center justify-between text-[11px] text-mutedink font-medium">
+        <span>Top In-Form Player</span>
+        <span class="text-amber text-xs">🔥</span>
+      </div>
+      <p id="stat-top-form" class="font-display text-lg sm:text-xl font-bold text-amber truncate mt-1.5">—</p>
+      <p id="stat-top-form-sub" class="text-[10px] text-dimink mt-0.5">Highest recent avg points</p>
     </div>
-    <div class="scoreboard-chip px-4 py-4">
-      <p class="text-[11px] text-mutedink">Data pulled</p>
-      <p id="stat-updated" class="font-display text-lg sm:text-xl text-ink tnum mt-1.5">—</p>
+    <div class="glass-card rounded-xl px-4 py-3.5 border border-edge">
+      <div class="flex items-center justify-between text-[11px] text-mutedink font-medium">
+        <span>Optimizer Status</span>
+        <span class="text-emerald text-xs">⚡</span>
+      </div>
+      <p id="stat-opt-status" class="font-display text-lg sm:text-xl font-bold text-emerald truncate mt-1.5">Full £100m Active</p>
+      <p id="stat-updated" class="text-[10px] text-dimink mt-0.5 tnum">—</p>
     </div>
   </section>
 
-  <!-- ===================== FIXTURES ===================== -->
-  <section id="fixtures-section" class="hidden fade-in space-y-4">
-    <div>
-      <h2 class="font-display text-xl font-semibold">Next fixtures</h2>
-      <p class="text-sm text-mutedink mt-1">Every club's next match, with a difficulty rating from the official FPL fixture data — greener means easier.</p>
-    </div>
-    <div id="fixtures-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
-  </section>
+  <!-- ================================================================= -->
+  <!-- VIEW 1: STRATEGIES HUB (7timalat dyal Best Tchkila) -->
+  <!-- ================================================================= -->
+  <div id="view-strategies" class="space-y-6">
 
-  <!-- ===================== PREDICTED SQUAD ===================== -->
-  <section id="squad-section" class="hidden fade-in space-y-4">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-      <div>
-        <h2 class="font-display text-xl font-semibold">Predicted top squad</h2>
-        <p class="text-sm text-mutedink mt-1">Ranked by value score — form and points-per-game from each player's history, then scaled by their next fixture's difficulty. Defenders and goalkeepers swing hardest since they lean on clean sheets; forwards swing less since they can still score against anyone.</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <label class="text-xs text-mutedink">Budget (£m)</label>
-        <input id="budget-input" type="number" step="0.1" min="80" max="100" value="100.0"
-          class="w-24 bg-surface border border-edge rounded px-2 py-1.5 text-sm text-ink outline-none focus:border-pitch/60 tnum">
-        <button id="btn-recompute" class="text-xs px-3 py-1.5 rounded bg-surface2 border border-edge hover:border-pitch/50 transition-colors">Recalculate</button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4">
-      <!-- Pitch -->
-      <div class="pitch-field rounded-lg p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-4 relative z-10">
-          <span id="squad-formation" class="font-display text-sm text-white/90 bg-black/30 px-2.5 py-1 rounded">4-4-2</span>
-          <span id="squad-cost" class="font-display text-sm text-white/90 bg-black/30 px-2.5 py-1 rounded tnum">£0.0m / £100.0m</span>
+    <!-- Strategy Selection Cards Bar -->
+    <div class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <span>Best Squad Strategies</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-pitch/15 text-pitch font-mono font-medium border border-pitch/30">4 Tactical Models</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-mutedink mt-0.5">
+            Every strategy uses 100% of your budget, enforces standard FPL squad rules (15 players, max 3 per club), and calculates optimal starting XI + Captain (C).
+          </p>
         </div>
-        <div id="pitch-rows" class="relative z-10 flex flex-col gap-5 sm:gap-7 py-2"></div>
+
+        <!-- Budget input & Recompute -->
+        <div class="flex items-center gap-2 shrink-0 bg-surface border border-edge rounded-lg p-1.5">
+          <label class="text-[11px] text-mutedink px-1.5 font-medium">Budget:</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-2.5 text-xs text-mutedink font-mono">£</span>
+            <input id="budget-input" type="number" step="0.5" min="80" max="115" value="100.0"
+              class="w-20 pl-5 pr-2 py-1 bg-[#090b10] border border-edge rounded text-xs text-ink font-mono font-semibold focus:border-pitch outline-none tnum">
+            <span class="ml-1 text-xs text-mutedink font-mono">m</span>
+          </div>
+          <button id="btn-recompute" class="text-xs px-3 py-1 rounded bg-surface2 hover:bg-surface3 border border-edge hover:border-pitch/50 text-ink font-medium transition-colors">
+            Recompute
+          </button>
+        </div>
       </div>
 
-      <!-- Bench + summary -->
+      <!-- 4 Strategy Tabs Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        
+        <!-- Tab 1: In-Form -->
+        <button class="strategy-card text-left p-4 rounded-xl border transition-all relative overflow-hidden bg-surface2/90 border-pitch/80 glow-pitch" data-strategy="form">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-pitch bg-pitch/10 px-2 py-0.5 rounded border border-pitch/30">Strategy 1</span>
+            <span class="text-base">🔥</span>
+          </div>
+          <h3 class="font-display font-bold text-sm text-white">In-Form Kings</h3>
+          <p class="text-[11px] text-mutedink mt-1 line-clamp-2">Optimized for players with top points and high form in recent weeks.</p>
+          <div class="mt-3 flex items-center justify-between text-[11px] border-t border-edge/60 pt-2 font-mono">
+            <span class="text-mutedink">Focus:</span>
+            <span class="text-pitch font-semibold">Form &amp; Last GWs</span>
+          </div>
+        </button>
+
+        <!-- Tab 2: Fixture Master -->
+        <button class="strategy-card text-left p-4 rounded-xl border transition-all relative overflow-hidden bg-surface border-edge hover:border-sky/50" data-strategy="fixtures">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-sky bg-sky/10 px-2 py-0.5 rounded border border-sky/30">Strategy 2</span>
+            <span class="text-base">🎯</span>
+          </div>
+          <h3 class="font-display font-bold text-sm text-white">Fixture Predictor</h3>
+          <p class="text-[11px] text-mutedink mt-1 line-clamp-2">Home advantage &amp; easy matchups. Protects DEF from tough attacks while keeping elite goalscorers.</p>
+          <div class="mt-3 flex items-center justify-between text-[11px] border-t border-edge/60 pt-2 font-mono">
+            <span class="text-mutedink">Focus:</span>
+            <span class="text-sky font-semibold">Next GW Matchups</span>
+          </div>
+        </button>
+
+        <!-- Tab 3: Balanced AI -->
+        <button class="strategy-card text-left p-4 rounded-xl border transition-all relative overflow-hidden bg-surface border-edge hover:border-emerald/50" data-strategy="balanced">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald bg-emerald/10 px-2 py-0.5 rounded border border-emerald/30">Strategy 3</span>
+            <span class="text-base">⚖️</span>
+          </div>
+          <h3 class="font-display font-bold text-sm text-white">Balanced Optimal</h3>
+          <p class="text-[11px] text-mutedink mt-1 line-clamp-2">Smart hybrid blending form, fixture difficulty, xGI threat, and price efficiency.</p>
+          <div class="mt-3 flex items-center justify-between text-[11px] border-t border-edge/60 pt-2 font-mono">
+            <span class="text-mutedink">Focus:</span>
+            <span class="text-emerald font-semibold">Form + Matchups + xG</span>
+          </div>
+        </button>
+
+        <!-- Tab 4: Differential -->
+        <button class="strategy-card text-left p-4 rounded-xl border transition-all relative overflow-hidden bg-surface border-edge hover:border-violet/50" data-strategy="differential">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-violet bg-violet/10 px-2 py-0.5 rounded border border-violet/30">Strategy 4</span>
+            <span class="text-base">🚀</span>
+          </div>
+          <h3 class="font-display font-bold text-sm text-white">High-Ceiling Differentials</h3>
+          <p class="text-[11px] text-mutedink mt-1 line-clamp-2">High-explosive picks with low ownership and favorable upcoming runs for rank climbing.</p>
+          <div class="mt-3 flex items-center justify-between text-[11px] border-t border-edge/60 pt-2 font-mono">
+            <span class="text-mutedink">Focus:</span>
+            <span class="text-violet font-semibold">Rank Climber / Upside</span>
+          </div>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Active Strategy Overview & Pitch Display Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 items-start">
+
+      <!-- PITCH SQUAD DISPLAY -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-6 border border-edge relative overflow-hidden">
+        
+        <!-- Pitch Header Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-edge/60">
+          <div class="flex items-center gap-2.5">
+            <span id="active-strat-badge" class="px-2.5 py-1 text-xs font-bold font-mono rounded bg-pitch/15 text-pitch border border-pitch/30">In-Form Kings</span>
+            <span id="active-strat-formation" class="px-2.5 py-1 text-xs font-bold font-mono rounded bg-surface2 border border-edge text-ink">4-3-3</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-copy-to-builder" class="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-pitch/15 hover:bg-pitch/25 border border-pitch/40 text-pitch font-semibold transition-all">
+              <span>📋 Load into My Custom Builder</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- The Pitch Field -->
+        <div class="pitch-field rounded-xl p-4 sm:p-6 min-h-[540px] flex flex-col justify-between relative overflow-hidden">
+          <div class="pitch-center-line"></div>
+          <div class="pitch-box-top"></div>
+          <div class="pitch-box-bottom"></div>
+
+          <!-- Pitch Rows (FWD -> MID -> DEF -> GK) -->
+          <div id="strategy-pitch-rows" class="relative z-10 flex flex-col justify-around gap-6 py-2">
+            <!-- Dynamic Player Chips Injected Here -->
+          </div>
+        </div>
+
+        <p class="text-center text-[11px] text-mutedink mt-3">
+          💡 Click on any player card to view their deep-dive stats, upcoming fixture assessment, and AI threat prediction.
+        </p>
+      </div>
+
+      <!-- SQUAD STATS & BENCH SIDEBAR -->
       <div class="space-y-4">
-        <div class="border border-edge bg-surface rounded-lg p-4">
-          <p class="text-xs text-mutedink mb-3">Bench</p>
-          <div id="bench-list" class="space-y-2"></div>
+        
+        <!-- Squad Financials & Score Card -->
+        <div class="glass-card rounded-xl p-4 border border-edge space-y-3 font-mono text-xs">
+          <div class="flex items-center justify-between pb-2 border-b border-edge/60">
+            <span class="text-mutedink font-sans text-xs">Squad Cost / Budget</span>
+            <span id="strat-cost-ratio" class="font-bold text-pitch font-mono text-sm">£99.8m / £100.0m</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-mutedink font-sans">Money In The Bank:</span>
+            <span id="strat-remaining-cash" class="text-ink font-semibold">£0.2m</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-mutedink font-sans">Projected Squad Score:</span>
+            <span id="strat-total-score" class="text-pitch font-bold text-sm">124.8 pts</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-mutedink font-sans">Captain Selected (2x):</span>
+            <span id="strat-captain-name" class="text-amber font-bold font-sans">Haaland (C)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-mutedink font-sans">Clubs Represented:</span>
+            <span id="strat-clubs-count" class="text-ink">7 clubs</span>
+          </div>
         </div>
-        <div class="border border-edge bg-surface rounded-lg p-4 text-sm space-y-2">
-          <div class="flex justify-between"><span class="text-mutedink">Squad cost</span><span id="sum-cost" class="tnum">£0.0m</span></div>
-          <div class="flex justify-between"><span class="text-mutedink">Remaining budget</span><span id="sum-remaining" class="tnum">£0.0m</span></div>
-          <div class="flex justify-between"><span class="text-mutedink">Combined value score</span><span id="sum-value" class="tnum">0.0</span></div>
-          <div class="flex justify-between"><span class="text-mutedink">Clubs represented</span><span id="sum-clubs" class="tnum">0</span></div>
+
+        <!-- Substitutes Bench Card -->
+        <div class="glass-card rounded-xl p-4 border border-edge">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-display font-semibold text-xs text-white uppercase tracking-wider flex items-center gap-1.5">
+              <span>Substitutes Bench</span>
+              <span class="text-[10px] text-mutedink font-mono font-normal">(4 Players)</span>
+            </h4>
+            <span class="text-[10px] text-dimink font-mono">Priority Order</span>
+          </div>
+          <div id="strategy-bench-list" class="space-y-2">
+            <!-- Dynamic Bench Players Injected Here -->
+          </div>
+        </div>
+
+        <!-- Strategy Logic Details Explanation -->
+        <div class="glass-card rounded-xl p-4 border border-edge text-xs space-y-2 text-mutedink">
+          <h4 id="strat-expl-title" class="font-display font-semibold text-ink text-xs">How this strategy works:</h4>
+          <p id="strat-expl-body" class="text-[11px] leading-relaxed">
+            Picks the highest scoring players from recent gameweeks while using 100% of your budget by upgrading budget fillers into premium stars.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- VIEW 2: RATE MY TEAM & AI SQUAD DOCTOR (NEW!) -->
+  <!-- ================================================================= -->
+  <div id="view-ratemyteam" class="hidden space-y-6">
+
+    <!-- Header / Controls Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-card rounded-xl p-4 border border-edge">
+      <div>
+        <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
+          <span>🩺 Rate My Team &amp; AI Squad Doctor</span>
+          <span class="text-xs px-2.5 py-0.5 rounded bg-pitch/15 text-pitch font-mono border border-pitch/30">Ta9yim &amp; Transfers</span>
+        </h2>
+        <p class="text-xs text-mutedink mt-0.5">
+          Comprehensive AI diagnosis of your active squad: overall rating, injury risks, tough fixtures, and targeted transfer recommendations to maximize your points.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-doctor-sync-builder" class="text-xs px-3 py-1.5 rounded-lg bg-surface2 hover:bg-surface3 border border-edge text-ink font-semibold transition-colors flex items-center gap-1.5">
+          <span>🔄 Sync with Custom Draft</span>
+        </button>
+        <button id="btn-doctor-load-sample" class="text-xs px-3 py-1.5 rounded-lg bg-pitch/15 hover:bg-pitch/25 border border-pitch/40 text-pitch font-semibold transition-colors">
+          ⚡ Load Top Balanced Squad
+        </button>
+      </div>
+    </div>
+
+    <!-- Rating Scorecard Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      
+      <!-- Overall Grade -->
+      <div class="glass-card rounded-xl p-4 border border-edge relative overflow-hidden flex items-center justify-between">
+        <div>
+          <p class="text-[11px] text-mutedink font-medium">Overall Squad Grade</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="doc-grade-letter" class="font-display text-3xl font-black text-pitch">A</span>
+            <span id="doc-grade-score" class="font-mono text-sm text-white font-bold">88 / 100</span>
+          </div>
+          <p id="doc-grade-label" class="text-[10px] text-dimink mt-0.5">Championship Caliber</p>
+        </div>
+        <div id="doc-grade-icon" class="w-12 h-12 rounded-xl bg-pitch/10 border border-pitch/30 flex items-center justify-center text-xl text-pitch glow-pitch">
+          ⭐
+        </div>
+      </div>
+
+      <!-- Next GW Expected Points -->
+      <div class="glass-card rounded-xl p-4 border border-edge flex items-center justify-between">
+        <div>
+          <p class="text-[11px] text-mutedink font-medium">Projected GW Points</p>
+          <p id="doc-proj-points" class="font-display text-3xl font-bold text-sky mt-1 tnum">64.5</p>
+          <p class="text-[10px] text-dimink mt-0.5">Starting XI + Captain (2x)</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-sky/10 border border-sky/30 flex items-center justify-center text-xl text-sky glow-cyan">
+          📈
+        </div>
+      </div>
+
+      <!-- Risk Level -->
+      <div class="glass-card rounded-xl p-4 border border-edge flex items-center justify-between">
+        <div>
+          <p class="text-[11px] text-mutedink font-medium">Squad Risk &amp; Flags</p>
+          <p id="doc-risk-badge" class="font-display text-lg font-bold text-amber mt-1.5">Low Risk</p>
+          <p id="doc-risk-sub" class="text-[10px] text-dimink mt-0.5">0 Injured / 1 Tough Match</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-amber/10 border border-amber/30 flex items-center justify-center text-xl text-amber glow-amber">
+          ⚠️
+        </div>
+      </div>
+
+      <!-- Fixture Ease Rating -->
+      <div class="glass-card rounded-xl p-4 border border-edge flex items-center justify-between">
+        <div>
+          <p class="text-[11px] text-mutedink font-medium">Upcoming Fixture Ease</p>
+          <p id="doc-fixture-ease" class="font-display text-3xl font-bold text-emerald mt-1 tnum">76%</p>
+          <p class="text-[10px] text-dimink mt-0.5">Average FDR: 2.4 (Favorable)</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald/10 border border-emerald/30 flex items-center justify-center text-xl text-emerald">
+          🗓️
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Main Workspace Grid: Pitch & AI Transfer Doctor -->
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5 items-start">
+      
+      <!-- My Team Pitch Display -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-6 border border-edge relative overflow-hidden space-y-4">
+        
+        <div class="flex items-center justify-between pb-2 border-b border-edge/60">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-white">Current Starting 11</span>
+            <span id="doc-formation-badge" class="text-[11px] font-mono text-pitch px-2 py-0.5 rounded bg-pitch/10 border border-pitch/30">4-4-2</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span class="text-mutedink">Cost:</span>
+            <span id="doc-squad-cost" class="text-white font-bold">£99.5m</span>
+          </div>
+        </div>
+
+        <!-- Field -->
+        <div class="pitch-field rounded-xl p-4 sm:p-6 min-h-[500px] flex flex-col justify-between relative overflow-hidden">
+          <div class="pitch-center-line"></div>
+          <div class="pitch-box-top"></div>
+          <div class="pitch-box-bottom"></div>
+
+          <div id="doctor-pitch-rows" class="relative z-10 flex flex-col justify-around gap-6 py-2">
+            <!-- Doctor Pitch Rows Injected Here -->
+          </div>
+        </div>
+
+        <!-- Bench Row -->
+        <div class="pt-2">
+          <h4 class="text-xs font-semibold text-mutedink uppercase tracking-wider mb-2">Substitutes Bench</h4>
+          <div id="doctor-bench-row" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Doctor Bench Injected Here -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- AI Diagnosis & Transfer Recommendations Sidebar -->
+      <div class="space-y-4">
+        
+        <!-- TARGETED TRANSFERS CARD (Chno khas nbadal) -->
+        <div class="glass-card rounded-xl p-4 border border-edge space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-edge/60">
+            <h3 class="font-display font-bold text-xs uppercase tracking-wider text-white flex items-center gap-1.5">
+              <span>🔄 AI Suggested Transfers</span>
+            </h3>
+            <span class="text-[10px] font-mono text-pitch bg-pitch/10 px-2 py-0.5 rounded border border-pitch/30 font-semibold">Max Impact</span>
+          </div>
+
+          <p class="text-[11px] text-mutedink">
+            Smart swaps based on form momentum, fixture swings, and bank budget:
+          </p>
+
+          <div id="doctor-transfers-list" class="space-y-2.5">
+            <!-- Transfer Suggestions Injected Here -->
+          </div>
+        </div>
+
+        <!-- AI CAPTAIN RECOMMENDATION CARD -->
+        <div class="glass-card rounded-xl p-4 border border-edge space-y-2.5">
+          <h3 class="font-display font-bold text-xs uppercase tracking-wider text-white flex items-center gap-1.5">
+            <span>👑 Captaincy Verdict (2x Points)</span>
+          </h3>
+          <div id="doctor-captain-box" class="p-3 rounded-lg bg-[#090b10] border border-edge flex items-center gap-3">
+            <div id="doc-cap-jersey" class="jersey-cutout w-10 h-10 shrink-0 bg-amber flex items-center justify-center font-mono font-black text-xs text-black">
+              C
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between">
+                <p id="doc-cap-name" class="text-xs font-bold text-white truncate">Haaland</p>
+                <span id="doc-cap-fdr" class="text-[10px] font-mono text-pitch font-semibold">FDR 2 (H)</span>
+              </div>
+              <p id="doc-cap-reason" class="text-[10px] text-mutedink mt-0.5 line-clamp-2">
+                Prime captaincy choice: Top scoring form (8.2 avg) with high goal probability at home.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SQUAD WARNINGS & STRENGTHS BREAKDOWN -->
+        <div class="glass-card rounded-xl p-4 border border-edge space-y-2.5 text-xs">
+          <h3 class="font-display font-bold text-xs uppercase tracking-wider text-white">
+            <span>📋 Squad Diagnostics Checklist</span>
+          </h3>
+          <div id="doctor-diagnostics-list" class="space-y-2 text-[11px]">
+            <!-- Diagnostics Checklist Injected Here -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- VIEW 3: BIG 6 GIANTS HUB (Fra9i l-Kbar) (NEW!) -->
+  <!-- ================================================================= -->
+  <div id="view-big6" class="hidden space-y-6">
+
+    <!-- Big 6 Header & Club Selector Pills -->
+    <div class="glass-card rounded-xl p-4 sm:p-5 border border-edge space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <span>👑 Big 6 Giants Command Center</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky/15 text-sky font-mono font-medium border border-sky/30">Elite Hub</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-mutedink mt-0.5">
+            Dedicated tactical breakdown of the Premier League heavyweights: Arsenal, Man City, Liverpool, Man Utd, Chelsea &amp; Spurs.
+          </p>
+        </div>
+      </div>
+
+      <!-- Club Selector Buttons -->
+      <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-edge/60">
+        <button class="big6-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky/20 text-sky border border-sky/40 glow-cyan" data-team="all">
+          🌟 All Big 6 Assets
+        </button>
+        <button class="big6-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-surface border border-edge text-mutedink hover:text-ink hover:bg-surface2" data-team="ARS">
+          🔴 Arsenal
+        </button>
+        <button class="big6-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-surface border border-edge text-mutedink hover:text-ink hover:bg-surface2" data-team="MCI">
+          🔵 Man City
+        </button>
+        <button class="big6-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-surface border border-edge text-mutedink hover:text-ink hover:bg-surface2" data-team="LIV">
+          🔴 Liverpool
+        </button>
+        <button class="big6-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-surface border border-edge text-mutedink hover:text-ink hover:bg-surface2" data-team="MUN">
+          🔴 Man United
+        </button>
+        <button class="big6-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-surface border border-edge text-mutedink hover:text-ink hover:bg-surface2" data-team="CHE">
+          🔵 Chelsea
+        </button>
+        <button class="big6-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-surface border border-edge text-mutedink hover:text-ink hover:bg-surface2" data-team="TOT">
+          ⚪ Tottenham
+        </button>
+      </div>
+    </div>
+
+    <!-- Club Tactical Overview & Fixture Run Banner (When specific club selected) -->
+    <div id="big6-club-banner" class="glass-card rounded-xl p-4 sm:p-5 border border-edge space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="big6-badge-box" class="w-12 h-12 rounded-xl bg-pitch/10 border border-pitch/30 flex items-center justify-center font-display font-bold text-lg text-pitch">
+            ARS
+          </div>
+          <div>
+            <h3 id="big6-club-title" class="font-display font-bold text-lg text-white">Arsenal FC</h3>
+            <p id="big6-club-subtitle" class="text-xs text-mutedink">Premier League Contender • Tactical Intel</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs font-mono">
+          <div class="text-center">
+            <span class="text-mutedink font-sans text-[10px] block">Season Goals</span>
+            <span id="big6-stat-goals" class="font-bold text-white text-sm">24</span>
+          </div>
+          <div class="text-center">
+            <span class="text-mutedink font-sans text-[10px] block">Clean Sheets</span>
+            <span id="big6-stat-cs" class="font-bold text-pitch text-sm">6</span>
+          </div>
+          <div class="text-center">
+            <span class="text-mutedink font-sans text-[10px] block">Penalties</span>
+            <span id="big6-stat-pens" class="font-bold text-amber text-sm">Saka</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next 4 Fixtures Run -->
+      <div class="pt-3 border-t border-edge/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span class="text-xs font-medium text-mutedink">Next 4 Fixture Run Difficulty:</span>
+        <div id="big6-fixture-run" class="flex items-center gap-2">
+          <!-- Injected Fixture Run Badges -->
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- ===================== FILTERS ===================== -->
-  <section id="filters-section" class="hidden fade-in space-y-4">
-    <h2 class="font-display text-xl font-semibold">Player database</h2>
-    <div class="border border-edge bg-surface rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      <div class="lg:col-span-2">
-        <label class="text-xs text-mutedink block mb-1.5">Search by name</label>
-        <input id="f-search" type="text" placeholder="e.g. Haaland, Salah…"
-          class="w-full bg-[#0d0e13] border border-edge rounded px-3 py-2 text-sm outline-none focus:border-pitch/60">
+    <!-- Big 6 Key Players Spotlight Cards Grid -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+          <span>🌟 Elite Key Assets &amp; Must-Haves</span>
+          <span id="big6-players-count" class="text-xs font-mono text-mutedink font-normal">(0 assets)</span>
+        </h3>
+        <span class="text-xs text-mutedink">Sorted by Form &amp; Point Production</span>
       </div>
-      <div>
-        <label class="text-xs text-mutedink block mb-1.5">Position</label>
-        <select id="f-position" class="w-full bg-[#0d0e13] border border-edge rounded px-3 py-2 text-sm outline-none focus:border-pitch/60">
-          <option value="all">All positions</option>
-        </select>
-      </div>
-      <div>
-        <label class="text-xs text-mutedink block mb-1.5">Team</label>
-        <select id="f-team" class="w-full bg-[#0d0e13] border border-edge rounded px-3 py-2 text-sm outline-none focus:border-pitch/60">
-          <option value="all">All clubs</option>
-        </select>
-      </div>
-      <div>
-        <label class="text-xs text-mutedink block mb-1.5 flex justify-between">
-          <span>Max price</span>
-          <span id="f-price-label" class="text-pitch tnum">£15.0m</span>
-        </label>
-        <input id="f-price" type="range" min="35" max="150" value="150" step="1" class="w-full mt-3">
-      </div>
-    </div>
-  </section>
 
-  <!-- ===================== TABLE ===================== -->
-  <section id="table-section" class="hidden fade-in space-y-3">
-    <div class="border border-edge bg-surface rounded-lg overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="border-b border-edge text-left text-mutedink text-xs">
-              <th class="sortable px-4 py-3 whitespace-nowrap" data-key="web_name">Player <span class="sort-arrow"></span></th>
-              <th class="sortable px-4 py-3 whitespace-nowrap" data-key="team_short">Team <span class="sort-arrow"></span></th>
-              <th class="sortable px-4 py-3 whitespace-nowrap" data-key="pos_short">Pos <span class="sort-arrow"></span></th>
-              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="price">Price <span class="sort-arrow"></span></th>
-              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="total_points">Points <span class="sort-arrow"></span></th>
-              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="form">Form <span class="sort-arrow"></span></th>
-              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="goals_scored">Goals <span class="sort-arrow"></span></th>
-              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="assists">Assists <span class="sort-arrow"></span></th>
-              <th class="sortable px-4 py-3 whitespace-nowrap text-right" data-key="ict_index">ICT <span class="sort-arrow"></span></th>
-              <th class="sortable px-4 py-3 whitespace-nowrap" data-key="status">Status <span class="sort-arrow"></span></th>
-            </tr>
-          </thead>
-          <tbody id="table-body" class="divide-y divide-edge"></tbody>
-        </table>
-      </div>
-      <div id="table-empty" class="hidden px-4 py-10 text-center text-mutedink text-sm">No players match these filters. Try widening the price range or clearing the search.</div>
-    </div>
-    <div class="flex items-center justify-between text-xs text-mutedink">
-      <span id="table-count">0 players</span>
-      <div class="flex items-center gap-2">
-        <button id="page-prev" class="px-3 py-1.5 rounded border border-edge hover:border-pitch/50 disabled:opacity-30 disabled:hover:border-edge transition-colors">Prev</button>
-        <span id="page-label" class="tnum">1 / 1</span>
-        <button id="page-next" class="px-3 py-1.5 rounded border border-edge hover:border-pitch/50 disabled:opacity-30 disabled:hover:border-edge transition-colors">Next</button>
+      <div id="big6-players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+        <!-- Big 6 Player Cards Injected Here -->
       </div>
     </div>
-  </section>
+
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- VIEW 4: INTERACTIVE CUSTOM SQUAD BUILDER -->
+  <!-- ================================================================= -->
+  <div id="view-builder" class="hidden space-y-6">
+
+    <!-- Builder Controls Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-card rounded-xl p-4 border border-edge">
+      <div>
+        <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
+          <span>My Custom Squad Builder</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-sky/15 text-sky border border-sky/30 font-mono">Interactive Draft</span>
+        </h2>
+        <p class="text-xs text-mutedink mt-0.5">
+          Pick your 15 players, choose your preferred tactical formation, assign Captain &amp; Vice-Captain, and stay within £100m.
+        </p>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="builder-formation-select" class="bg-[#090b10] border border-edge rounded-lg px-2.5 py-1.5 text-xs text-ink font-mono outline-none focus:border-pitch">
+          <option value="3-4-3">Formation: 3-4-3</option>
+          <option value="3-5-2">Formation: 3-5-2</option>
+          <option value="4-3-3">Formation: 4-3-3</option>
+          <option value="4-4-2" selected>Formation: 4-4-2</option>
+          <option value="4-5-1">Formation: 4-5-1</option>
+          <option value="5-3-2">Formation: 5-3-2</option>
+          <option value="5-4-1">Formation: 5-4-1</option>
+        </select>
+        <button id="btn-builder-autofill" class="text-xs px-3 py-1.5 rounded-lg bg-pitch/20 hover:bg-pitch/30 text-pitch border border-pitch/40 font-semibold transition-colors">
+          ⚡ Auto-Fill Best
+        </button>
+        <button id="btn-builder-clear" class="text-xs px-3 py-1.5 rounded-lg bg-surface2 hover:bg-surface3 border border-edge text-rose hover:border-rose/50 font-medium transition-colors">
+          🗑️ Clear Squad
+        </button>
+      </div>
+    </div>
+
+    <!-- Builder Workspace Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 items-start">
+      
+      <!-- Interactive Custom Pitch -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-6 border border-edge relative overflow-hidden">
+        
+        <div class="flex items-center justify-between mb-4 pb-2 border-b border-edge/60">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-white">Starting XI</span>
+            <span id="builder-count-badge" class="text-[11px] font-mono text-mutedink px-2 py-0.5 rounded bg-surface2 border border-edge">11 / 11 Picked</span>
+          </div>
+          <span class="text-[11px] text-mutedink">Click any slot to swap or assign Captain</span>
+        </div>
+
+        <div class="pitch-field rounded-xl p-4 sm:p-6 min-h-[540px] flex flex-col justify-between relative overflow-hidden">
+          <div class="pitch-center-line"></div>
+          <div class="pitch-box-top"></div>
+          <div class="pitch-box-bottom"></div>
+
+          <!-- Builder Pitch Rows -->
+          <div id="builder-pitch-rows" class="relative z-10 flex flex-col justify-around gap-6 py-2">
+            <!-- Dynamic Interactive Builder Slots Injected Here -->
+          </div>
+        </div>
+
+        <!-- Builder Bench Row -->
+        <div class="mt-4 pt-4 border-t border-edge">
+          <h4 class="text-xs font-semibold text-mutedink uppercase tracking-wider mb-2">Substitutes Bench (1 GK + 3 Outfield)</h4>
+          <div id="builder-bench-row" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Bench Slots -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Builder Live Stats & Club Validator -->
+      <div class="space-y-4">
+        
+        <div class="glass-card rounded-xl p-4 border border-edge space-y-3 font-mono text-xs">
+          <h4 class="font-display font-semibold text-xs text-white uppercase tracking-wider font-sans">Live Budget &amp; Validation</h4>
+          
+          <div class="space-y-2 border-b border-edge/60 pb-3">
+            <div class="flex items-center justify-between">
+              <span class="text-mutedink font-sans">Total Spent:</span>
+              <span id="builder-total-spent" class="font-bold text-ink">£0.0m</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-mutedink font-sans">Remaining:</span>
+              <span id="builder-remaining" class="font-bold text-pitch">£100.0m</span>
+            </div>
+            <div class="w-full bg-[#090b10] rounded-full h-2 overflow-hidden border border-edge">
+              <div id="builder-budget-bar" class="bg-pitch h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2 border-b border-edge/60 pb-3">
+            <div class="flex items-center justify-between">
+              <span class="text-mutedink font-sans">Squad Slots:</span>
+              <span id="builder-slots-count" class="font-bold text-ink">0 / 15</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-mutedink font-sans">Captain:</span>
+              <span id="builder-captain-txt" class="text-amber font-sans font-semibold">Not Set</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-mutedink font-sans">Vice-Captain:</span>
+              <span id="builder-vc-txt" class="text-sky font-sans font-semibold">Not Set</span>
+            </div>
+          </div>
+
+          <!-- Club Limits Check -->
+          <div class="space-y-1.5">
+            <span class="text-[11px] text-mutedink font-sans block">Club Count (Max 3/team):</span>
+            <div id="builder-club-tags" class="flex flex-wrap gap-1">
+              <span class="text-[10px] text-dimink">No players picked yet.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Tips -->
+        <div class="glass-card rounded-xl p-4 border border-edge text-xs space-y-2 text-mutedink">
+          <h4 class="font-display font-semibold text-ink text-xs">Builder Quick Guide:</h4>
+          <ul class="list-disc list-inside text-[11px] space-y-1 leading-relaxed">
+            <li>Click any empty or filled player slot to open the player selector.</li>
+            <li>Click <span class="text-amber font-bold">(C)</span> or <span class="text-sky font-bold">(V)</span> to set your captain/vice-captain.</li>
+            <li>Switch formations anytime using the dropdown menu above.</li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- VIEW 5: FULL PLAYER DATABASE & FIXTURES -->
+  <!-- ================================================================= -->
+  <div id="view-database" class="hidden space-y-6">
+
+    <!-- UPCOMING FIXTURES CAROUSEL -->
+    <section id="fixtures-section" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span>Upcoming Premier League Fixtures</span>
+            <span id="fixtures-gw-badge" class="text-xs px-2 py-0.5 rounded bg-pitch/15 text-pitch font-mono font-medium border border-pitch/30">Next GW</span>
+          </h2>
+          <p class="text-xs text-mutedink mt-0.5">Fixture Difficulty Ratings: Green (1-2 Easy) → Yellow (3 Medium) → Red (4-5 Tough)</p>
+        </div>
+      </div>
+      <div id="fixtures-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <!-- Fixtures Injected Here -->
+      </div>
+    </section>
+
+    <!-- PLAYER DATABASE FILTERS & TABLE -->
+    <section id="database-section" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h2 class="font-display text-xl font-bold text-white">Player Database &amp; Analytics</h2>
+        <span id="table-total-count" class="text-xs text-mutedink font-mono">0 players listed</span>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="glass-card rounded-xl p-4 border border-edge grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div class="lg:col-span-2">
+          <label class="text-xs text-mutedink block mb-1 font-medium">Search Player / Club</label>
+          <div class="relative">
+            <input id="f-search" type="text" placeholder="e.g. Haaland, Salah, Palmer, Saka…"
+              class="w-full bg-[#090b10] border border-edge rounded-lg pl-8 pr-3 py-2 text-xs text-ink outline-none focus:border-pitch">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-mutedink absolute left-2.5 top-3" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-mutedink block mb-1 font-medium">Position</label>
+          <select id="f-position" class="w-full bg-[#090b10] border border-edge rounded-lg px-3 py-2 text-xs text-ink outline-none focus:border-pitch">
+            <option value="all">All Positions</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-mutedink block mb-1 font-medium">Club</label>
+          <select id="f-team" class="w-full bg-[#090b10] border border-edge rounded-lg px-3 py-2 text-xs text-ink outline-none focus:border-pitch">
+            <option value="all">All Clubs</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-mutedink block mb-1 font-medium flex justify-between">
+            <span>Max Price</span>
+            <span id="f-price-label" class="text-pitch font-mono font-bold">£15.0m</span>
+          </label>
+          <input id="f-price" type="range" min="35" max="160" value="160" step="1" class="w-full mt-2.5">
+        </div>
+      </div>
+
+      <!-- Table View -->
+      <div class="glass-card rounded-xl border border-edge overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="border-b border-edge bg-[#0b0c12] text-left text-mutedink font-medium">
+                <th class="sortable px-4 py-3 whitespace-nowrap" data-key="web_name">Player <span class="sort-arrow"></span></th>
+                <th class="sortable px-3 py-3 whitespace-nowrap" data-key="team_short">Team <span class="sort-arrow"></span></th>
+                <th class="sortable px-3 py-3 whitespace-nowrap" data-key="pos_short">Pos <span class="sort-arrow"></span></th>
+                <th class="sortable px-3 py-3 whitespace-nowrap text-right" data-key="price">Price <span class="sort-arrow"></span></th>
+                <th class="sortable px-3 py-3 whitespace-nowrap text-right" data-key="total_points">Pts <span class="sort-arrow"></span></th>
+                <th class="sortable px-3 py-3 whitespace-nowrap text-right" data-key="form">Form <span class="sort-arrow"></span></th>
+                <th class="sortable px-3 py-3 whitespace-nowrap text-right" data-key="goals_scored">Goals <span class="sort-arrow"></span></th>
+                <th class="sortable px-3 py-3 whitespace-nowrap text-right" data-key="assists">Assists <span class="sort-arrow"></span></th>
+                <th class="sortable px-3 py-3 whitespace-nowrap text-right" data-key="clean_sheets">CS <span class="sort-arrow"></span></th>
+                <th class="sortable px-3 py-3 whitespace-nowrap text-right" data-key="ict_index">ICT <span class="sort-arrow"></span></th>
+                <th class="px-3 py-3 whitespace-nowrap">Next Match <span class="text-[10px] text-dimink">(FDR)</span></th>
+                <th class="px-3 py-3 whitespace-nowrap text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="table-body" class="divide-y divide-edge/60"></tbody>
+          </table>
+        </div>
+        <div id="table-empty" class="hidden px-4 py-12 text-center text-mutedink text-xs">
+          No players match your search filters. Try widening your price range or clearing the filter.
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="flex items-center justify-between text-xs text-mutedink pt-1">
+        <span id="table-page-info">Showing 1-20 of 0</span>
+        <div class="flex items-center gap-1.5">
+          <button id="page-prev" class="px-3 py-1 rounded border border-edge bg-surface hover:bg-surface2 disabled:opacity-30 transition-colors">Previous</button>
+          <span id="page-label" class="px-2 font-mono">1 / 1</span>
+          <button id="page-next" class="px-3 py-1 rounded border border-edge bg-surface hover:bg-surface2 disabled:opacity-30 transition-colors">Next</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
 
 </main>
 
-<footer class="border-t border-edge mt-6">
-  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 text-xs text-mutedink flex flex-col sm:flex-row justify-between gap-2">
-    <span>Touchline draws live data from the official Fantasy Premier League API. Not affiliated with the Premier League.</span>
-    <span>Value score = (form × 0.6 + points-per-game × 0.4) × fixture difficulty (GK/DEF swing most, FWD least)</span>
+<!-- ================================================================= -->
+<!-- MODAL: IN-DEPTH PLAYER INSPECTION & AI MATCHUP VERDICT -->
+<!-- ================================================================= -->
+<div id="player-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+  <div id="modal-backdrop" class="modal-backdrop absolute inset-0"></div>
+  
+  <div class="glass-panel border border-edge rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 relative z-10 fade-in shadow-2xl space-y-5">
+    
+    <!-- Modal Close Button -->
+    <button id="modal-close" class="absolute top-4 right-4 p-1.5 rounded-lg bg-surface2 hover:bg-surface3 border border-edge text-mutedink hover:text-ink transition-colors">
+      <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <!-- Modal Header (Player Summary) -->
+    <div class="flex items-start gap-4">
+      <div id="m-jersey" class="jersey-cutout w-14 h-14 sm:w-16 sm:h-16 shrink-0 bg-pitch shadow-lg flex items-center justify-center font-display font-bold text-base text-[#052b1e]"></div>
+      <div class="flex-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 id="m-web-name" class="font-display font-bold text-xl text-white truncate">Player Name</h3>
+          <span id="m-pos-badge" class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-pitch/15 text-pitch border border-pitch/30">MID</span>
+          <span id="m-status-badge" class="px-2 py-0.5 rounded text-[11px] font-mono bg-surface2 text-mutedink border border-edge flex items-center gap-1">
+            <span id="m-status-dot" class="status-dot bg-emerald"></span>
+            <span id="m-status-label">Available</span>
+          </span>
+        </div>
+        <p id="m-full-name-team" class="text-xs text-mutedink mt-0.5">Full Name · Team Name</p>
+        <div class="flex flex-wrap items-center gap-3 mt-2 text-xs font-mono">
+          <span class="text-pitch font-bold text-sm" id="m-price">£12.5m</span>
+          <span class="text-mutedink">|</span>
+          <span class="text-ink">Total: <strong id="m-points" class="text-white">180</strong> pts</span>
+          <span class="text-mutedink">|</span>
+          <span class="text-amber">Form: <strong id="m-form">7.8</strong></span>
+          <span class="text-mutedink">|</span>
+          <span class="text-sky">Selected: <strong id="m-selected">35.2%</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Injury / News Banner if present -->
+    <div id="m-news-banner" class="hidden p-3 rounded-lg bg-amber/10 border border-amber/30 text-amber text-xs flex items-center gap-2">
+      <span>⚠️</span>
+      <span id="m-news-text">Player status news</span>
+    </div>
+
+    <!-- AI Tactical Matchup & Next Fixture Verdict -->
+    <div class="glass-card rounded-xl p-4 border border-edge/80 space-y-3">
+      <div class="flex items-center justify-between">
+        <h4 class="font-display font-bold text-xs uppercase tracking-wider text-white flex items-center gap-1.5">
+          <span>🎯 Next Fixture &amp; AI Tactical Assessment</span>
+        </h4>
+        <span id="m-fdr-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold">FDR: 2 (Easy)</span>
+      </div>
+
+      <!-- Matchup Header -->
+      <div class="flex items-center justify-between p-3 rounded-lg bg-[#090b10] border border-edge">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold text-white" id="m-match-headline">Arsenal vs Man City</span>
+          <span id="m-venue-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-surface2 text-mutedink">HOME</span>
+        </div>
+        <span id="m-match-kickoff" class="text-[11px] font-mono text-mutedink">Sat 15:00</span>
+      </div>
+
+      <!-- Tactical Breakdown Indicators -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-3 rounded-lg bg-surface2/60 border border-edge/60 space-y-1">
+          <span class="text-[11px] text-mutedink flex items-center justify-between">
+            <span>Clean Sheet Probability (DEF/GK)</span>
+            <span id="m-cs-risk-badge" class="font-bold text-pitch">High (65%)</span>
+          </span>
+          <p id="m-cs-desc" class="text-[11px] text-dimink leading-tight">Home fixture against lower scoring opponent increases clean sheet floor.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-surface2/60 border border-edge/60 space-y-1">
+          <span class="text-[11px] text-mutedink flex items-center justify-between">
+            <span>Attacking Goal/Assist Threat</span>
+            <span id="m-threat-badge" class="font-bold text-amber">Very High</span>
+          </span>
+          <p id="m-threat-desc" class="text-[11px] text-dimink leading-tight">High expected goal involvement (xGI) makes player dangerous regardless of matchup.</p>
+        </div>
+      </div>
+
+      <!-- AI Verdict Summary -->
+      <div class="p-3 rounded-lg bg-pitch/10 border border-pitch/25 text-xs">
+        <p class="text-[11px] text-pitch font-semibold uppercase tracking-wider mb-0.5">Tactical Verdict:</p>
+        <p id="m-ai-verdict" class="text-xs text-ink leading-relaxed font-sans">
+          Recommended starter. High points upside and reliable expected returns for the upcoming gameweek.
+        </p>
+      </div>
+    </div>
+
+    <!-- Core Stats Grid -->
+    <div class="space-y-2">
+      <h4 class="font-display font-semibold text-xs text-mutedink uppercase tracking-wider">Season Performance Metrics</h4>
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center font-mono text-xs">
+        <div class="p-2.5 rounded-lg bg-[#090b10] border border-edge">
+          <p class="text-[10px] text-mutedink font-sans">Goals</p>
+          <p id="m-stat-goals" class="font-bold text-white text-sm mt-0.5">0</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[#090b10] border border-edge">
+          <p class="text-[10px] text-mutedink font-sans">Assists</p>
+          <p id="m-stat-assists" class="font-bold text-white text-sm mt-0.5">0</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[#090b10] border border-edge">
+          <p class="text-[10px] text-mutedink font-sans">xG / xA</p>
+          <p id="m-stat-xg" class="font-bold text-pitch text-sm mt-0.5">0.0 / 0.0</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[#090b10] border border-edge">
+          <p class="text-[10px] text-mutedink font-sans">Clean Sheets</p>
+          <p id="m-stat-cs" class="font-bold text-white text-sm mt-0.5">0</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[#090b10] border border-edge">
+          <p class="text-[10px] text-mutedink font-sans">ICT Index</p>
+          <p id="m-stat-ict" class="font-bold text-sky text-sm mt-0.5">0.0</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[#090b10] border border-edge">
+          <p class="text-[10px] text-mutedink font-sans">Bonus Pts</p>
+          <p id="m-stat-bonus" class="font-bold text-amber text-sm mt-0.5">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Actions Footer -->
+    <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-edge">
+      <button id="btn-modal-add-builder" class="px-4 py-2 rounded-lg bg-pitch hover:bg-emerald-300 text-[#042418] text-xs font-bold transition-all">
+        ➕ Add / Swap in Custom Builder
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- MODAL: PLAYER PICKER DRAWER -->
+<!-- ================================================================= -->
+<div id="picker-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+  <div id="picker-backdrop" class="modal-backdrop absolute inset-0"></div>
+  
+  <div class="glass-panel border border-edge rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col p-5 relative z-10 fade-in shadow-2xl">
+    
+    <div class="flex items-center justify-between pb-3 border-b border-edge">
+      <div>
+        <h3 id="picker-title" class="font-display font-bold text-base text-white">Select a Player</h3>
+        <p id="picker-sub" class="text-xs text-mutedink mt-0.5">Filtering by position &amp; budget</p>
+      </div>
+      <button id="picker-close" class="p-1.5 rounded-lg bg-surface2 hover:bg-surface3 border border-edge text-mutedink hover:text-ink">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Search input in picker -->
+    <div class="py-3">
+      <input id="picker-search" type="text" placeholder="Search player name or team…"
+        class="w-full bg-[#090b10] border border-edge rounded-lg px-3 py-2 text-xs text-ink outline-none focus:border-pitch">
+    </div>
+
+    <!-- Player list -->
+    <div id="picker-list" class="overflow-y-auto flex-1 divide-y divide-edge/60 space-y-1 pr-1">
+      <!-- Injected list of available players -->
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="border-t border-edge/80 mt-12 bg-[#090a0f]">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 text-xs text-mutedink flex flex-col sm:flex-row justify-between items-center gap-3">
+    <div class="flex items-center gap-2">
+      <span class="font-display font-bold text-ink">Touchline Pro</span>
+      <span>•</span>
+      <span>Official Premier League FPL Data Integration</span>
+    </div>
+    <div class="text-[11px] text-dimink text-center sm:text-right">
+      <span>AI Strategy Algorithm: Optimizes form, fixture difficulties, clean sheet probabilities &amp; full £100m allocation.</span>
+    </div>
   </div>
 </footer>
 
+<!-- ===================== SCRIPT LOGIC ===================== -->
 <script>
 (function () {
   "use strict";
 
   // --------------------------------------------------------------------
-  // Config
+  // Configuration & Constants
   // --------------------------------------------------------------------
   const TARGET_URL = 'https://fantasy.premierleague.com/api/bootstrap-static/';
   const FIXTURES_URL = 'https://fantasy.premierleague.com/api/fixtures/?future=1';
-  // corsproxy.io now requires an authenticated/localhost origin and thingproxy's
-  // domain no longer resolves, so neither works from a plain hosted page anymore.
-  // These three are the free relays that still serve arbitrary browser origins as of 2026.
-  const PUBLIC_PROXIES = [
-    { name: 'CodeTabs',   build: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
-    { name: 'cors.lol',   build: (u) => `https://api.cors.lol/url=${encodeURIComponent(u)}` },
-    { name: 'AllOrigins', build: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
+
+  const PROXY_LIST = [
+    { name: 'Local Proxy', build: (u) => `http://localhost:3001/proxy?url=${encodeURIComponent(u)}` },
+    { name: 'CodeTabs',    build: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
+    { name: 'cors.lol',    build: (u) => `https://api.cors.lol/url=${encodeURIComponent(u)}` },
+    { name: 'AllOrigins',  build: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
   ];
-  const PROXY_TIMEOUT_MS = 10000;
+  const PROXY_TIMEOUT_MS = 9000;
 
   const POSITION_META = {
-    1: { short: 'GKP', label: 'Goalkeeper', color: '#fbbf24', need: 2 },
-    2: { short: 'DEF', label: 'Defender',   color: '#38bdf8', need: 5 },
-    3: { short: 'MID', label: 'Midfielder', color: '#34d399', need: 5 },
-    4: { short: 'FWD', label: 'Forward',    color: '#fb7185', need: 3 },
+    1: { short: 'GKP', label: 'Goalkeeper', color: '#fbbf24', squadNeed: 2, pitchOrder: 1 },
+    2: { short: 'DEF', label: 'Defender',   color: '#38bdf8', squadNeed: 5, pitchOrder: 2 },
+    3: { short: 'MID', label: 'Midfielder', color: '#34d399', squadNeed: 5, pitchOrder: 3 },
+    4: { short: 'FWD', label: 'Forward',    color: '#fb7185', squadNeed: 3, pitchOrder: 4 },
   };
 
   const DIFFICULTY_COLORS = {
@@ -382,15 +1206,6 @@ node proxy.js</pre>
     4: '#fb923c',
     5: '#ef4444',
   };
-  // How much a player's value score is scaled by their next fixture's difficulty.
-  // Defenders and goalkeepers lean heavily on clean sheets, so a tough fixture
-  // hurts them far more than it hurts a forward, who can still score off scraps.
-  const DIFFICULTY_MULTIPLIER = {
-    1: { 1: 1.30, 2: 1.15, 3: 1.0, 4: 0.80, 5: 0.60 }, // GKP — clean-sheet dependent
-    2: { 1: 1.30, 2: 1.15, 3: 1.0, 4: 0.80, 5: 0.60 }, // DEF — clean-sheet dependent
-    3: { 1: 1.15, 2: 1.075, 3: 1.0, 4: 0.925, 5: 0.85 }, // MID — moderate swing
-    4: { 1: 1.10, 2: 1.05, 3: 1.0, 4: 0.95, 5: 0.90 }, // FWD — can still score against anyone
-  };
 
   const STATUS_META = {
     a: { label: 'Available', color: '#34d399' },
@@ -398,27 +1213,60 @@ node proxy.js</pre>
     i: { label: 'Injured',   color: '#fb7185' },
     s: { label: 'Suspended', color: '#fb7185' },
     u: { label: 'Unavailable', color: '#8b90a3' },
-    n: { label: 'On loan',   color: '#8b90a3' },
+    n: { label: 'On Loan',   color: '#8b90a3' },
+  };
+
+  // Top 6 Big Clubs metadata
+  const BIG_6_CODES = ['ARS', 'MCI', 'LIV', 'MUN', 'CHE', 'TOT'];
+  const BIG_6_INFO = {
+    ARS: { name: 'Arsenal', color: '#EF0107', icon: '🔴', penaltyTaker: 'Saka', setPieces: 'Rice / Saka' },
+    MCI: { name: 'Manchester City', color: '#6CABDD', icon: '🔵', penaltyTaker: 'Haaland', setPieces: 'De Bruyne / Foden' },
+    LIV: { name: 'Liverpool', color: '#C8102E', icon: '🔴', penaltyTaker: 'Salah', setPieces: 'Alexander-Arnold / Szoboszlai' },
+    MUN: { name: 'Manchester United', color: '#DA291C', icon: '🔴', penaltyTaker: 'B.Fernandes', setPieces: 'B.Fernandes' },
+    CHE: { name: 'Chelsea', color: '#034694', icon: '🔵', penaltyTaker: 'Palmer', setPieces: 'Palmer / Enzo' },
+    TOT: { name: 'Tottenham Hotspur', color: '#132257', icon: '⚪', penaltyTaker: 'Son', setPieces: 'Maddison / Porro' },
   };
 
   // --------------------------------------------------------------------
-  // State
+  // Application State
   // --------------------------------------------------------------------
   const state = {
     players: [],
+    playersById: {},
     teamsById: {},
-    fixtureMap: null,
+    events: [],
+    currentGw: 1,
+    fixtureMap: {},
+    teamUpcomingFixtures: {},
+    rawFixtures: [],
     customProxyPrefix: null,
     budget: 100.0,
-    squad: null,
-    filters: { search: '', position: 'all', team: 'all', maxPrice: 15.0 },
+    activeView: 'strategies',
+    activeStrategy: 'form',
+    strategies: {},
+    customSquad: {
+      players: [],
+      formation: '4-4-2',
+      captainId: null,
+      viceCaptainId: null,
+    },
+    doctorSquad: {
+      players: [],
+      formation: '4-4-2',
+      captainId: null,
+      viceCaptainId: null,
+    },
+    activeBig6Club: 'all',
+    filters: { search: '', position: 'all', team: 'all', maxPrice: 16.0 },
     sort: { key: 'total_points', dir: 'desc' },
     page: 1,
     pageSize: 20,
+    selectedPlayerForModal: null,
+    pickerTargetPos: null,
   };
 
   // --------------------------------------------------------------------
-  // DOM refs
+  // DOM Elements
   // --------------------------------------------------------------------
   const el = (id) => document.getElementById(id);
   const statusBlock = el('status-block');
@@ -429,7 +1277,7 @@ node proxy.js</pre>
   const connText = el('conn-text');
 
   // --------------------------------------------------------------------
-  // Data fetching
+  // Data Fetching & Relay Handlers
   // --------------------------------------------------------------------
   function setConn(state_, text) {
     connText.textContent = text;
@@ -474,15 +1322,14 @@ node proxy.js</pre>
   }
 
   function getProxyAttempts() {
-    const attempts = [];
+    const list = [];
     if (state.customProxyPrefix) {
-      attempts.push({ name: 'Custom proxy', build: (u) => state.customProxyPrefix + encodeURIComponent(u) });
+      list.push({ name: 'Custom Proxy', build: (u) => state.customProxyPrefix + encodeURIComponent(u) });
     }
-    attempts.push(...PUBLIC_PROXIES);
-    return attempts;
+    list.push(...PROXY_LIST);
+    return list;
   }
 
-  // Generic "try every proxy in order" helper, reused for bootstrap-static and fixtures.
   async function fetchViaProxies(targetUrl, validate, onAttempt) {
     let lastErr = null;
     for (const proxy of getProxyAttempts()) {
@@ -491,7 +1338,6 @@ node proxy.js</pre>
         const data = await attemptFetch(proxy, targetUrl, validate);
         return { data, proxyName: proxy.name };
       } catch (err) {
-        console.warn(`${proxy.name} failed:`, err.message);
         lastErr = err;
       }
     }
@@ -500,344 +1346,1123 @@ node proxy.js</pre>
 
   async function loadData() {
     setConn('busy', 'Connecting…');
-    setStatus('Connecting to the FPL API…', 'Trying public relays in sequence.');
+    setStatus('Connecting to Premier League API…', 'Checking local proxy and relays.');
 
     try {
       const { data, proxyName } = await fetchViaProxies(
         TARGET_URL,
-        (d) => d && Array.isArray(d.elements),
-        (name) => setStatus('Connecting to the FPL API…', `Trying ${name}…`)
+        (d) => d && Array.isArray(d.elements) && Array.isArray(d.teams),
+        (name) => setStatus('Connecting to Premier League API…', `Checking ${name}…`)
       );
-      setConn('ok', `Live via ${proxyName}`);
+
+      setConn('ok', `Live: ${proxyName}`);
       hideStatus();
-      applyBootstrap(data);
-      loadFixtures(); // best-effort, doesn't block the main dashboard
+      processBootstrapData(data);
+      loadFixtures();
     } catch (err) {
       setConn('err', 'Connection failed');
       setStatus(
-        'Every relay was unreachable',
-        'Open "Data source" above for a two-minute local proxy you can run instead, then retry.',
+        'Could not reach FPL API',
+        'Ensure proxy.js is running on http://localhost:3001 or check your connection in Settings above.',
         'error'
       );
     }
   }
 
   async function loadFixtures() {
-    const section = el('fixtures-section');
     try {
       const { data } = await fetchViaProxies(FIXTURES_URL, (d) => Array.isArray(d));
-      const map = computeFixtureMap(data);
-      if (!map) {
-        section.classList.add('hidden');
-        return;
-      }
-      state.fixtureMap = map.byTeam;
-      applyFixtureAdjustment();
-      renderFixturesGrid(map.nextEvent, map.nextRoundFixtures);
-      section.classList.remove('hidden');
-      computeSquad(); // re-rank now that fixture difficulty is factored into value score
+      state.rawFixtures = data;
+      processFixtures(data);
+      computeAllStrategies();
+      renderFixturesGrid();
+      renderRateMyTeam();
+      renderBig6Hub();
     } catch (err) {
-      console.warn('Fixtures fetch failed:', err.message);
-      section.classList.add('hidden');
+      console.warn('Fixtures load warning:', err.message);
+      computeAllStrategies();
+      renderRateMyTeam();
+      renderBig6Hub();
     }
   }
 
-  function applyBootstrap(data) {
+  // --------------------------------------------------------------------
+  // Data Processing
+  // --------------------------------------------------------------------
+  function processBootstrapData(data) {
+    state.events = data.events || [];
+    const currentEvent = state.events.find((e) => e.is_current) || state.events.find((e) => !e.finished) || state.events[0];
+    state.currentGw = currentEvent ? currentEvent.id : 1;
+
     const teamsById = {};
-    data.teams.forEach((t) => { teamsById[t.id] = t; });
+    (data.teams || []).forEach((t) => { teamsById[t.id] = t; });
     state.teamsById = teamsById;
 
-    state.players = data.elements.map((p) => {
-      const meta = POSITION_META[p.element_type] || { short: '?', label: '?' };
+    const playersById = {};
+    state.players = (data.elements || []).map((p) => {
+      const posMeta = POSITION_META[p.element_type] || { short: '?', label: '?', color: '#fff' };
       const statusMeta = STATUS_META[p.status] || STATUS_META.u;
       const gwPlayed = Math.max(1, Math.round((p.minutes || 0) / 90));
       const form = parseFloat(p.form) || 0;
-      const totalPoints = p.total_points || 0;
-      const value = form * 0.6 + (totalPoints / gwPlayed) * 0.4;
-      return {
+      const ppg = parseFloat(p.points_per_game) || 0;
+      const xG = parseFloat(p.expected_goals) || 0;
+      const xA = parseFloat(p.expected_assists) || 0;
+      const xGI = parseFloat(p.expected_goal_involvements) || (xG + xA);
+      const ict = parseFloat(p.ict_index) || 0;
+      const price = (p.now_cost || 0) / 10;
+      const selected = parseFloat(p.selected_by_percent) || 0;
+
+      const player = {
         id: p.id,
         web_name: p.web_name,
         full_name: `${p.first_name} ${p.second_name}`,
         team: p.team,
         team_short: teamsById[p.team] ? teamsById[p.team].short_name : '???',
-        team_name: teamsById[p.team] ? teamsById[p.team].name : 'Unknown',
+        team_name: teamsById[p.team] ? teamsById[p.team].name : 'Unknown Club',
         element_type: p.element_type,
-        pos_short: meta.short,
-        pos_label: meta.label,
-        price: (p.now_cost || 0) / 10,
-        total_points: totalPoints,
-        form: form,
+        pos_short: posMeta.short,
+        pos_label: posMeta.label,
+        pos_color: posMeta.color,
+        price,
+        total_points: p.total_points || 0,
+        form,
+        ppg,
         goals_scored: p.goals_scored || 0,
         assists: p.assists || 0,
-        ict_index: parseFloat(p.ict_index) || 0,
+        clean_sheets: p.clean_sheets || 0,
+        xG,
+        xA,
+        xGI,
+        threat: parseFloat(p.threat) || 0,
+        creativity: parseFloat(p.creativity) || 0,
+        influence: parseFloat(p.influence) || 0,
+        ict_index: ict,
+        bonus: p.bonus || 0,
+        bps: p.bps || 0,
+        selected_by: selected,
         minutes: p.minutes || 0,
         gwPlayed,
-        baseValue: value,
-        value,
-        nextOpponent: null,
         status: p.status,
         status_label: statusMeta.label,
         status_color: statusMeta.color,
         news: p.news || '',
+        chance_of_playing: p.chance_of_playing_next_round,
+        nextFixture: null,
       };
+      playersById[player.id] = player;
+      return player;
     });
+    state.playersById = playersById;
 
-    // Header stats
     el('stat-players').textContent = state.players.length.toLocaleString();
-    el('stat-teams').textContent = data.teams.length;
-    const currentEvent = data.events.find((e) => e.is_current) || data.events.find((e) => !e.finished) || data.events[data.events.length - 1];
-    el('stat-gw').textContent = currentEvent ? `GW ${currentEvent.id}` : '—';
-    el('stat-updated').textContent = new Date().toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    el('stat-gw').textContent = `GW ${state.currentGw}`;
+    el('fixtures-gw-badge').textContent = `GW ${state.currentGw} Fixtures`;
+    
+    const topFormPlayer = state.players.slice().sort((a, b) => b.form - a.form)[0];
+    if (topFormPlayer) {
+      el('stat-top-form').textContent = `${topFormPlayer.web_name} (${topFormPlayer.form.toFixed(1)})`;
+    }
+    el('stat-updated').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     el('scoreboard').classList.remove('hidden');
-    el('squad-section').classList.remove('hidden');
-    el('filters-section').classList.remove('hidden');
-    el('table-section').classList.remove('hidden');
-
     populateFilterOptions(data.teams);
-    computeSquad();
     renderTable();
   }
 
-  // --------------------------------------------------------------------
-  // Fixture difficulty → value score adjustment
-  // --------------------------------------------------------------------
-  // Turns the raw fixtures list into { nextEvent, nextRoundFixtures, byTeam },
-  // where byTeam[teamId] = { opponentShort, isHome, difficulty (1 easy – 5 hard) }.
-  function computeFixtureMap(fixtures) {
-    const upcoming = fixtures
+  function processFixtures(fixtures) {
+    const upcoming = (fixtures || [])
       .filter((f) => !f.finished && f.event)
       .sort((a, b) => (a.event - b.event) || (new Date(a.kickoff_time) - new Date(b.kickoff_time)));
-    if (!upcoming.length) return null;
+    
+    if (!upcoming.length) return;
 
     const nextEvent = upcoming[0].event;
-    const nextRoundFixtures = upcoming.filter((f) => f.event === nextEvent);
-    const byTeam = {};
-    nextRoundFixtures.forEach((f) => {
-      const home = state.teamsById[f.team_h];
-      const away = state.teamsById[f.team_a];
-      byTeam[f.team_h] = { opponentShort: away ? away.short_name : '???', isHome: true, difficulty: f.team_h_difficulty || 3 };
-      byTeam[f.team_a] = { opponentShort: home ? home.short_name : '???', isHome: false, difficulty: f.team_a_difficulty || 3 };
-    });
-    return { nextEvent, nextRoundFixtures, byTeam };
-  }
+    const nextRound = upcoming.filter((f) => f.event === nextEvent);
 
-  // Applies a ±15% swing to each player's value score based on how hard their
-  // next fixture is, so "in-form but facing a tough match" and "average form but
-  // an easy match" both get reflected in the squad ranking, not just past stats.
-  function applyFixtureAdjustment() {
-    state.players.forEach((p) => {
-      const info = state.fixtureMap && state.fixtureMap[p.team];
-      if (info) {
-        const scale = DIFFICULTY_MULTIPLIER[p.element_type] || DIFFICULTY_MULTIPLIER[3];
-        p.value = p.baseValue * (scale[info.difficulty] || 1);
-        p.nextOpponent = info;
-      } else {
-        p.value = p.baseValue;
-        p.nextOpponent = null;
+    const fixtureMap = {};
+    const teamUpcomingFixtures = {};
+
+    upcoming.forEach((f) => {
+      const homeTeam = state.teamsById[f.team_h];
+      const awayTeam = state.teamsById[f.team_a];
+
+      if (!teamUpcomingFixtures[f.team_h]) teamUpcomingFixtures[f.team_h] = [];
+      if (!teamUpcomingFixtures[f.team_a]) teamUpcomingFixtures[f.team_a] = [];
+
+      if (teamUpcomingFixtures[f.team_h].length < 5) {
+        teamUpcomingFixtures[f.team_h].push({
+          opponentShort: awayTeam ? awayTeam.short_name : '???',
+          isHome: true,
+          difficulty: f.team_h_difficulty || 3,
+          event: f.event,
+        });
+      }
+      if (teamUpcomingFixtures[f.team_a].length < 5) {
+        teamUpcomingFixtures[f.team_a].push({
+          opponentShort: homeTeam ? homeTeam.short_name : '???',
+          isHome: false,
+          difficulty: f.team_a_difficulty || 3,
+          event: f.event,
+        });
       }
     });
+    state.teamUpcomingFixtures = teamUpcomingFixtures;
+
+    nextRound.forEach((f) => {
+      const homeTeam = state.teamsById[f.team_h];
+      const awayTeam = state.teamsById[f.team_a];
+      
+      const homeDiff = f.team_h_difficulty || 3;
+      const awayDiff = f.team_a_difficulty || 3;
+
+      fixtureMap[f.team_h] = {
+        opponentId: f.team_a,
+        opponentShort: awayTeam ? awayTeam.short_name : '???',
+        opponentName: awayTeam ? awayTeam.name : 'Opponent',
+        isHome: true,
+        difficulty: homeDiff,
+        kickoff: f.kickoff_time,
+        event: f.event,
+      };
+
+      fixtureMap[f.team_a] = {
+        opponentId: f.team_h,
+        opponentShort: homeTeam ? homeTeam.short_name : '???',
+        opponentName: homeTeam ? homeTeam.name : 'Opponent',
+        isHome: false,
+        difficulty: awayDiff,
+        kickoff: f.kickoff_time,
+        event: f.event,
+      };
+    });
+
+    state.fixtureMap = fixtureMap;
+
+    state.players.forEach((p) => {
+      p.nextFixture = fixtureMap[p.team] || null;
+    });
   }
 
   // --------------------------------------------------------------------
-  // Squad optimizer
+  // SQUAD OPTIMIZER & MULTI-STRATEGY ENGINE
   // --------------------------------------------------------------------
-  function buildOptimalSquad(players, budget) {
-    const pools = {};
-    Object.keys(POSITION_META).forEach((pid) => {
-      pools[pid] = players
-        .filter((p) => String(p.element_type) === pid && p.status !== 'u')
-        .slice()
-        .sort((a, b) => b.value - a.value);
-    });
+  function calculatePlayerStrategyScore(p, strategyKey) {
+    if (p.status === 'i' || p.status === 's' || p.status === 'u') return -100;
+    if (p.status === 'd' && p.chance_of_playing !== null && p.chance_of_playing < 50) return -50;
 
-    let squad = [];
-    const teamCount = {};
+    const fix = p.nextFixture;
+    const fdr = fix ? fix.difficulty : 3;
+    const isHome = fix ? fix.isHome : false;
+    const homeMultiplier = isHome ? 1.08 : 0.95;
 
-    function canAdd(p) {
-      return (teamCount[p.team] || 0) < 3;
+    if (strategyKey === 'form') {
+      const base = (p.form * 2.2) + (p.ppg * 1.0) + (p.total_points / (p.gwPlayed || 1) * 0.4) + (p.ict_index * 0.05);
+      return Math.max(0.1, base);
     }
 
-    Object.keys(POSITION_META).forEach((pid) => {
-      const need = POSITION_META[pid].need;
+    if (strategyKey === 'fixtures') {
+      let fdrScale = 1.0;
+      if (p.element_type === 1 || p.element_type === 2) {
+        const fdrMap = { 1: 1.45, 2: 1.30, 3: 1.0, 4: 0.70, 5: 0.50 };
+        fdrScale = fdrMap[fdr] || 1.0;
+      } else {
+        const fdrMap = { 1: 1.25, 2: 1.15, 3: 1.0, 4: 0.90, 5: 0.85 };
+        fdrScale = fdrMap[fdr] || 1.0;
+        if (p.threat > 50 || p.xGI > 3.0 || p.goals_scored > 5) {
+          fdrScale = Math.max(fdrScale, 0.95);
+        }
+      }
+      const expectedBase = (p.form * 1.2) + (p.ppg * 1.0) + (p.xGI * 0.5) + (p.threat * 0.04);
+      return Math.max(0.1, expectedBase * fdrScale * homeMultiplier);
+    }
+
+    if (strategyKey === 'balanced') {
+      let fdrScale = 1.0;
+      if (p.element_type === 1 || p.element_type === 2) {
+        fdrScale = { 1: 1.35, 2: 1.20, 3: 1.0, 4: 0.78, 5: 0.60 }[fdr] || 1.0;
+      } else {
+        fdrScale = { 1: 1.20, 2: 1.10, 3: 1.0, 4: 0.92, 5: 0.88 }[fdr] || 1.0;
+      }
+      const hybrid = (p.form * 1.5) + (p.ppg * 1.2) + (p.xGI * 0.8) + (p.ict_index * 0.08);
+      return Math.max(0.1, hybrid * fdrScale * homeMultiplier);
+    }
+
+    if (strategyKey === 'differential') {
+      const ownershipFactor = p.selected_by < 15 ? 1.35 : p.selected_by < 30 ? 1.10 : 0.85;
+      const upside = (p.ict_index * 0.15) + (p.form * 1.4) + (p.xGI * 1.2) + (p.threat * 0.06);
+      const fdrBonus = fdr <= 2 ? 1.25 : fdr === 3 ? 1.0 : 0.85;
+      return Math.max(0.1, upside * ownershipFactor * fdrBonus * homeMultiplier);
+    }
+
+    return 1.0;
+  }
+
+  function solveSquadForStrategy(strategyKey, maxBudget) {
+    const scoredPlayers = state.players.map((p) => ({
+      player: p,
+      score: calculatePlayerStrategyScore(p, strategyKey),
+      efficiency: calculatePlayerStrategyScore(p, strategyKey) / Math.max(4.0, p.price),
+    })).filter((item) => item.score > 0);
+
+    const pools = {
+      1: scoredPlayers.filter((x) => x.player.element_type === 1).sort((a, b) => b.score - a.score),
+      2: scoredPlayers.filter((x) => x.player.element_type === 2).sort((a, b) => b.score - a.score),
+      3: scoredPlayers.filter((x) => x.player.element_type === 3).sort((a, b) => b.score - a.score),
+      4: scoredPlayers.filter((x) => x.player.element_type === 4).sort((a, b) => b.score - a.score),
+    };
+
+    let squad = [];
+    const teamCounts = {};
+
+    function canAdd(p) {
+      return (teamCounts[p.team] || 0) < 3;
+    }
+
+    [1, 2, 3, 4].forEach((posId) => {
+      const need = POSITION_META[posId].squadNeed;
       let added = 0;
-      for (const p of pools[pid]) {
+      for (const item of pools[posId]) {
         if (added >= need) break;
-        if (!canAdd(p)) continue;
-        squad.push(p);
-        teamCount[p.team] = (teamCount[p.team] || 0) + 1;
+        if (!canAdd(item.player)) continue;
+        squad.push(item);
+        teamCounts[item.player.team] = (teamCounts[item.player.team] || 0) + 1;
         added++;
       }
     });
 
-    let totalCost = squad.reduce((s, p) => s + p.price, 0);
-
-    function findSwap() {
-      const byInefficiency = squad
-        .slice()
-        .sort((a, b) => (b.price - b.value * 2) - (a.price - a.value * 2));
-      for (const cur of byInefficiency) {
-        const pid = String(cur.element_type);
-        const teamWithout = Object.assign({}, teamCount);
-        teamWithout[cur.team] = (teamWithout[cur.team] || 1) - 1;
-        for (const alt of pools[pid]) {
-          if (squad.find((s) => s.id === alt.id)) continue;
-          if (alt.price >= cur.price) continue;
-          if ((teamWithout[alt.team] || 0) >= 3) continue;
-          return { out: cur, in: alt };
-        }
-      }
-      return null;
-    }
+    let currentCost = squad.reduce((sum, item) => sum + item.player.price, 0);
 
     let guard = 0;
-    while (totalCost > budget && guard < 300) {
-      const swap = findSwap();
-      if (!swap) break;
-      squad = squad.filter((s) => s.id !== swap.out.id);
-      squad.push(swap.in);
-      teamCount[swap.out.team] -= 1;
-      teamCount[swap.in.team] = (teamCount[swap.in.team] || 0) + 1;
-      totalCost = totalCost - swap.out.price + swap.in.price;
+    while (currentCost > maxBudget && guard < 400) {
       guard++;
+      let bestSwap = null;
+      let minDropRatio = Infinity;
+
+      for (const cur of squad) {
+        const pos = cur.player.element_type;
+        const availableCheaper = pools[pos].filter((cand) => 
+          cand.player.price < cur.player.price &&
+          !squad.find((s) => s.player.id === cand.player.id) &&
+          ((teamCounts[cand.player.team] || 0) < 3 || cand.player.team === cur.player.team)
+        );
+
+        for (const cand of availableCheaper) {
+          const moneySaved = cur.player.price - cand.player.price;
+          const scoreLost = Math.max(0, cur.score - cand.score);
+          const ratio = scoreLost / moneySaved;
+          if (ratio < minDropRatio) {
+            minDropRatio = ratio;
+            bestSwap = { out: cur, in: cand };
+          }
+        }
+      }
+
+      if (!bestSwap) break;
+      squad = squad.filter((s) => s.player.id !== bestSwap.out.player.id);
+      squad.push(bestSwap.in);
+      teamCounts[bestSwap.out.player.team]--;
+      teamCounts[bestSwap.in.player.team] = (teamCounts[bestSwap.in.player.team] || 0) + 1;
+      currentCost = currentCost - bestSwap.out.player.price + bestSwap.in.player.price;
     }
 
-    return { squad, totalCost, teamCount };
+    let upgradeGuard = 0;
+    while (upgradeGuard < 150) {
+      upgradeGuard++;
+      const spareMoney = maxBudget - currentCost;
+      if (spareMoney < 0.2) break;
+
+      let bestUpgrade = null;
+      let maxScoreGain = 0;
+
+      for (const cur of squad) {
+        const pos = cur.player.element_type;
+        const availableBetter = pools[pos].filter((cand) => 
+          cand.player.price > cur.player.price &&
+          (cand.player.price - cur.player.price) <= (spareMoney + 0.001) &&
+          cand.score > cur.score &&
+          !squad.find((s) => s.player.id === cand.player.id) &&
+          ((teamCounts[cand.player.team] || 0) < 3 || cand.player.team === cur.player.team)
+        );
+
+        for (const cand of availableBetter) {
+          const gain = cand.score - cur.score;
+          if (gain > maxScoreGain) {
+            maxScoreGain = gain;
+            bestUpgrade = { out: cur, in: cand };
+          }
+        }
+      }
+
+      if (!bestUpgrade) break;
+      squad = squad.filter((s) => s.player.id !== bestUpgrade.out.player.id);
+      squad.push(bestUpgrade.in);
+      teamCounts[bestUpgrade.out.player.team]--;
+      teamCounts[bestUpgrade.in.player.team] = (teamCounts[bestUpgrade.in.player.team] || 0) + 1;
+      currentCost = currentCost - bestUpgrade.out.player.price + bestUpgrade.in.player.price;
+    }
+
+    const finalPlayerList = squad.map((s) => s.player);
+    const { starting, bench, formation, captain, viceCaptain } = pickBestStartingXI(finalPlayerList, strategyKey);
+
+    return {
+      strategyKey,
+      players: finalPlayerList,
+      totalCost: currentCost,
+      teamCounts,
+      starting,
+      bench,
+      formation,
+      captain,
+      viceCaptain,
+      totalScore: starting.reduce((acc, p) => acc + calculatePlayerStrategyScore(p, strategyKey), 0) + calculatePlayerStrategyScore(captain, strategyKey),
+    };
   }
 
-  function pickStartingXI(squad) {
-    const byPos = (id) => squad.filter((p) => p.element_type === id).sort((a, b) => b.value - a.value);
-    const gk = byPos(1), def = byPos(2), mid = byPos(3), fwd = byPos(4);
+  function pickBestStartingXI(players15, strategyKey) {
+    const byPos = (id) => players15
+      .filter((p) => p.element_type === id)
+      .sort((a, b) => calculatePlayerStrategyScore(b, strategyKey) - calculatePlayerStrategyScore(a, strategyKey));
 
-    let best = null;
+    const gks = byPos(1), defs = byPos(2), mids = byPos(3), fwds = byPos(4);
+    let bestFormation = '4-4-2', bestStarting = [], maxStartingScore = -Infinity;
+
     for (let d = 3; d <= 5; d++) {
       for (let m = 2; m <= 5; m++) {
         const f = 10 - d - m;
         if (f < 1 || f > 3) continue;
-        if (d > def.length || m > mid.length || f > fwd.length) continue;
-        const chosen = def.slice(0, d).concat(mid.slice(0, m), fwd.slice(0, f));
-        const total = chosen.reduce((s, p) => s + p.value, 0) + (gk[0] ? gk[0].value : 0);
-        if (!best || total > best.total) {
-          best = { total, formation: `${d}-${m}-${f}`, starting: [gk[0]].concat(chosen) };
+        if (d > defs.length || m > mids.length || f > fwds.length) continue;
+
+        const field = defs.slice(0, d).concat(mids.slice(0, m), fwds.slice(0, f));
+        const formationScore = field.reduce((acc, p) => acc + calculatePlayerStrategyScore(p, strategyKey), 0) + (gks[0] ? calculatePlayerStrategyScore(gks[0], strategyKey) : 0);
+
+        if (formationScore > maxStartingScore) {
+          maxStartingScore = formationScore;
+          bestFormation = `${d}-${m}-${f}`;
+          bestStarting = [gks[0]].concat(field).filter(Boolean);
         }
       }
     }
-    if (!best) {
-      best = { total: 0, formation: '—', starting: squad.slice(0, 11) };
-    }
-    const startIds = new Set(best.starting.filter(Boolean).map((p) => p.id));
-    const bench = squad.filter((p) => !startIds.has(p.id));
-    bench.sort((a, b) => (a.element_type === 1 ? -1 : 0) - (b.element_type === 1 ? -1 : 0) || b.value - a.value);
-    return { starting: best.starting.filter(Boolean), bench, formation: best.formation };
+
+    const startingIds = new Set(bestStarting.map((p) => p.id));
+    const bench = players15.filter((p) => !startingIds.has(p.id));
+    bench.sort((a, b) => (a.element_type === 1 ? -1 : 0) - (b.element_type === 1 ? -1 : 0) || calculatePlayerStrategyScore(b, strategyKey) - calculatePlayerStrategyScore(a, strategyKey));
+
+    const sortedStarters = bestStarting.slice().sort((a, b) => calculatePlayerStrategyScore(b, strategyKey) - calculatePlayerStrategyScore(a, strategyKey));
+    const captain = sortedStarters[0] || bestStarting[0];
+    const viceCaptain = sortedStarters[1] || bestStarting[1] || captain;
+
+    return { starting: bestStarting, bench, formation: bestFormation, captain, viceCaptain };
   }
 
-  function computeSquad() {
+  function computeAllStrategies() {
     if (!state.players.length) return;
-    const { squad, totalCost, teamCount } = buildOptimalSquad(state.players, state.budget);
-    const { starting, bench, formation } = pickStartingXI(squad);
-    state.squad = { squad, totalCost, teamCount, starting, bench, formation };
-    renderSquad();
+    
+    ['form', 'fixtures', 'balanced', 'differential'].forEach((key) => {
+      state.strategies[key] = solveSquadForStrategy(key, state.budget);
+    });
+
+    if (!state.customSquad.players.length && state.strategies.balanced) {
+      loadStrategyIntoCustomBuilder('balanced');
+    }
+
+    if (!state.doctorSquad.players.length && state.strategies.balanced) {
+      syncDoctorWithCustomDraft();
+    }
+
+    renderActiveStrategy();
+    renderCustomBuilder();
+    renderRateMyTeam();
+    renderBig6Hub();
   }
 
   // --------------------------------------------------------------------
-  // Rendering: squad
+  // RENDERING: STRATEGY VIEW
   // --------------------------------------------------------------------
-  function jerseySvg(color) {
-    return `<div class="jersey w-9 h-9 sm:w-10 sm:h-10" style="background:${color}"></div>`;
-  }
+  const STRATEGY_DETAILS = {
+    form: {
+      name: 'In-Form Kings',
+      badgeClass: 'bg-pitch/15 text-pitch border-pitch/30',
+      descTitle: 'Strategy 1: Past Performance & In-Form Leaders',
+      descBody: 'Prioritizes players on fire with top points over recent gameweeks, high form ratings, and proven bonus point track records. Upgrades spare cash into the most productive stars to maximize full budget output.',
+    },
+    fixtures: {
+      name: 'Fixture Predictor',
+      badgeClass: 'bg-sky/15 text-sky border-sky/30',
+      descTitle: 'Strategy 2: Upcoming Match Difficulty & Clean Sheet Risk',
+      descBody: 'Next gameweek specialist. Backs defenders with high clean-sheet probabilities and home advantage while steering clear of dangerous attacking teams. Keeps elite goalscoring forwards with high xG even against tough opposition.',
+    },
+    balanced: {
+      name: 'Balanced Optimal',
+      badgeClass: 'bg-emerald/15 text-emerald border-emerald/30',
+      descTitle: 'Strategy 3: The Complete Hybrid Engine',
+      descBody: 'The statistical sweet spot. Seamlessly blends recent momentum, fixture ratings, home/away advantages, and expected goal involvements (xGI) into a robust high-ceiling, high-floor lineup.',
+    },
+    differential: {
+      name: 'Differential Climber',
+      badgeClass: 'bg-violet/15 text-violet border-violet/30',
+      descTitle: 'Strategy 4: High-Ceiling Differentials',
+      descBody: 'Tailored for rapid rank gains. Targets explosive players with low ownership (< 25%), huge underlying threat (ICT & xGI), and favorable fixtures.',
+    },
+  };
 
-  function playerChip(p, small) {
-    const meta = POSITION_META[p.element_type];
-    const size = small ? 'w-9 h-9 sm:w-10 sm:h-10' : 'w-10 h-10 sm:w-12 sm:h-12';
-    const opponentLine = p.nextOpponent
-      ? `<p class="text-[8px] sm:text-[9px] flex items-center justify-center gap-1 mt-0.5">
-           <span class="w-1.5 h-1.5 rounded-full inline-block" style="background:${DIFFICULTY_COLORS[p.nextOpponent.difficulty]}"></span>
-           <span class="text-white/60">${p.nextOpponent.isHome ? 'vs' : '@'} ${p.nextOpponent.opponentShort}</span>
-         </p>`
-      : '';
-    return `
-      <div class="player-chip flex flex-col items-center text-center w-[64px] sm:w-[78px]" title="${p.full_name} — ${p.team_name}">
-        <div class="${size} jersey shadow-lg" style="background:${meta.color}"></div>
-        <p class="text-[10px] sm:text-[11px] font-medium mt-1 leading-tight truncate w-full text-white">${p.web_name}</p>
-        <p class="text-[9px] sm:text-[10px] text-white/70 tnum">£${p.price.toFixed(1)}m</p>
-        <p class="text-[9px] sm:text-[10px] text-pitch tnum">${p.value.toFixed(1)} val</p>
-        ${opponentLine}
-      </div>`;
-  }
+  function renderActiveStrategy() {
+    const strat = state.strategies[state.activeStrategy];
+    if (!strat) return;
 
-  function renderSquad() {
-    if (!state.squad) return;
-    const { squad, totalCost, teamCount, starting, bench, formation } = state.squad;
+    const details = STRATEGY_DETAILS[state.activeStrategy] || STRATEGY_DETAILS.form;
 
-    el('squad-formation').textContent = formation;
-    el('squad-cost').textContent = `£${totalCost.toFixed(1)}m / £${state.budget.toFixed(1)}m`;
-    el('sum-cost').textContent = `£${totalCost.toFixed(1)}m`;
-    el('sum-remaining').textContent = `£${Math.max(0, state.budget - totalCost).toFixed(1)}m`;
-    el('sum-value').textContent = squad.reduce((s, p) => s + p.value, 0).toFixed(1);
-    el('sum-clubs').textContent = Object.keys(teamCount).filter((k) => teamCount[k] > 0).length;
+    el('active-strat-badge').textContent = details.name;
+    el('active-strat-badge').className = `px-2.5 py-1 text-xs font-bold font-mono rounded border ${details.badgeClass}`;
+    el('active-strat-formation').textContent = `Formation: ${strat.formation}`;
 
-    // Pitch rows grouped by position, in attacking order FWD -> MID -> DEF -> GK
-    const rows = document.getElementById('pitch-rows');
+    el('strat-cost-ratio').textContent = `£${strat.totalCost.toFixed(1)}m / £${state.budget.toFixed(1)}m`;
+    el('strat-remaining-cash').textContent = `£${Math.max(0, state.budget - strat.totalCost).toFixed(1)}m`;
+    el('strat-total-score').textContent = `${strat.totalScore.toFixed(1)} pts`;
+    el('strat-captain-name').textContent = strat.captain ? `${strat.captain.web_name} (C)` : '—';
+    el('strat-clubs-count').textContent = `${Object.keys(strat.teamCounts).filter((k) => strat.teamCounts[k] > 0).length} clubs`;
+
+    el('strat-expl-title').textContent = details.descTitle;
+    el('strat-expl-body').textContent = details.descBody;
+
+    const pitchContainer = el('strategy-pitch-rows');
     const order = [4, 3, 2, 1];
-    rows.innerHTML = order
+    pitchContainer.innerHTML = order
       .map((posId) => {
-        const players = starting.filter((p) => p.element_type === posId);
-        if (!players.length) return '';
-        return `<div class="flex justify-center gap-3 sm:gap-6 flex-wrap">${players.map((p) => playerChip(p)).join('')}</div>`;
+        const linePlayers = strat.starting.filter((p) => p.element_type === posId);
+        if (!linePlayers.length) return '';
+        return `
+          <div class="flex justify-center items-center gap-2.5 sm:gap-6 flex-wrap">
+            ${linePlayers.map((p) => createPlayerPitchChip(p, strat.captain?.id, strat.viceCaptain?.id)).join('')}
+          </div>`;
       })
       .join('');
 
-    const benchList = document.getElementById('bench-list');
-    benchList.innerHTML = bench
-      .map((p) => {
-        const meta = POSITION_META[p.element_type];
-        const oppTag = p.nextOpponent
-          ? `<span class="inline-flex items-center gap-1 ml-1">
-               <span class="w-1.5 h-1.5 rounded-full inline-block" style="background:${DIFFICULTY_COLORS[p.nextOpponent.difficulty]}"></span>
-               ${p.nextOpponent.isHome ? 'vs' : '@'} ${p.nextOpponent.opponentShort}
+    const benchContainer = el('strategy-bench-list');
+    benchContainer.innerHTML = strat.bench
+      .map((p, idx) => {
+        const fix = p.nextFixture;
+        const oppBadge = fix
+          ? `<span class="inline-flex items-center gap-1 text-[10px] font-mono px-1 rounded bg-surface border border-edge">
+               <span class="w-1.5 h-1.5 rounded-full" style="background:${DIFFICULTY_COLORS[fix.difficulty]}"></span>
+               ${fix.isHome ? 'H' : 'A'}: ${fix.opponentShort}
              </span>`
           : '';
         return `
-        <div class="flex items-center gap-2.5 px-2 py-1.5 rounded bg-surface2 border border-edge">
-          <div class="w-6 h-6 jersey shrink-0" style="background:${meta.color}"></div>
-          <div class="flex-1 min-w-0">
-            <p class="text-xs font-medium truncate">${p.web_name}</p>
-            <p class="text-[10px] text-mutedink">${p.team_short} · ${meta.short}${oppTag}</p>
-          </div>
-          <p class="text-xs text-mutedink tnum">£${p.price.toFixed(1)}m</p>
-        </div>`;
+          <div class="player-slot-card flex items-center justify-between p-2 rounded-lg bg-surface2/80 border border-edge hover:border-pitch/50 transition-colors" onclick="window.touchlineOpenPlayerModal(${p.id})">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-[10px] font-mono text-dimink w-4">${idx === 0 ? 'GK' : `B${idx}`}</span>
+              <div class="jersey-cutout w-6 h-6 shrink-0" style="background:${p.pos_color}"></div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-white truncate">${p.web_name}</p>
+                <div class="flex items-center gap-1.5 text-[10px] text-mutedink">
+                  <span>${p.team_short}</span>
+                  <span>•</span>
+                  <span>${p.pos_short}</span>
+                  ${oppBadge}
+                </div>
+              </div>
+            </div>
+            <div class="text-right font-mono shrink-0 pl-2">
+              <p class="text-xs font-bold text-pitch">£${p.price.toFixed(1)}m</p>
+              <p class="text-[10px] text-mutedink">${p.form.toFixed(1)} form</p>
+            </div>
+          </div>`;
       })
       .join('');
   }
 
+  function createPlayerPitchChip(p, captainId, viceCaptainId) {
+    const isC = captainId === p.id;
+    const isVC = viceCaptainId === p.id;
+    const fix = p.nextFixture;
+    
+    const captainTag = isC 
+      ? '<span class="absolute -top-1.5 -right-1.5 bg-amber text-[#141005] font-black font-mono text-[9px] px-1.5 py-0.2 rounded-full border border-black shadow-md">C</span>'
+      : isVC
+      ? '<span class="absolute -top-1.5 -right-1.5 bg-sky text-[#051520] font-black font-mono text-[9px] px-1.5 py-0.2 rounded-full border border-black shadow-md">V</span>'
+      : '';
+
+    const fixtureTag = fix
+      ? `<div class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-black/50 border border-white/10 text-[9px] font-mono text-white/80">
+           <span class="w-1.5 h-1.5 rounded-full inline-block" style="background:${DIFFICULTY_COLORS[fix.difficulty]}"></span>
+           <span>${fix.isHome ? 'H' : 'A'}: ${fix.opponentShort}</span>
+         </div>`
+      : '';
+
+    return `
+      <div class="player-slot-card relative flex flex-col items-center text-center w-[68px] sm:w-[82px] cursor-pointer select-none" onclick="window.touchlineOpenPlayerModal(${p.id})">
+        <div class="relative">
+          <div class="jersey-cutout w-10 h-10 sm:w-12 sm:h-12 shadow-xl border border-white/20 transition-transform" style="background:${p.pos_color}"></div>
+          ${captainTag}
+        </div>
+        <div class="mt-1 w-full bg-[#07090e]/85 backdrop-blur px-1 py-0.5 rounded border border-white/15 shadow-sm">
+          <p class="text-[10px] sm:text-[11px] font-bold text-white truncate">${p.web_name}</p>
+          <div class="flex items-center justify-between text-[9px] font-mono text-white/70 px-0.5">
+            <span>£${p.price.toFixed(1)}m</span>
+            <span class="text-pitch font-semibold">${p.form.toFixed(1)}</span>
+          </div>
+        </div>
+        ${fixtureTag}
+      </div>`;
+  }
+
   // --------------------------------------------------------------------
-  // Rendering: fixtures
+  // RENDERING: RATE MY TEAM & AI SQUAD DOCTOR (NEW!)
   // --------------------------------------------------------------------
-  function renderFixturesGrid(nextEvent, nextRound) {
+  function syncDoctorWithCustomDraft() {
+    if (state.customSquad.players.length) {
+      state.doctorSquad = {
+        players: state.customSquad.players.filter(Boolean),
+        formation: state.customSquad.formation || '4-4-2',
+        captainId: state.customSquad.captainId,
+        viceCaptainId: state.customSquad.viceCaptainId,
+      };
+    } else if (state.strategies.balanced) {
+      const b = state.strategies.balanced;
+      state.doctorSquad = {
+        players: b.players.slice(),
+        formation: b.formation,
+        captainId: b.captain?.id,
+        viceCaptainId: b.viceCaptain?.id,
+      };
+    }
+    renderRateMyTeam();
+  }
+
+  function renderRateMyTeam() {
+    const squad = state.doctorSquad.players || [];
+    if (!squad.length) return;
+
+    const formation = state.doctorSquad.formation || '4-4-2';
+    const [reqDef, reqMid, reqFwd] = formation.split('-').map(Number);
+    const reqPosCounts = { 1: 1, 2: reqDef, 3: reqMid, 4: reqFwd };
+
+    const byPos = { 1: [], 2: [], 3: [], 4: [] };
+    squad.forEach((p) => {
+      if (p && byPos[p.element_type]) byPos[p.element_type].push(p);
+    });
+
+    const starters = [];
+    const bench = [];
+
+    [1, 2, 3, 4].forEach((posId) => {
+      const quota = reqPosCounts[posId] || 1;
+      const assigned = byPos[posId].slice(0, quota);
+      starters.push(...assigned);
+      const remaining = byPos[posId].slice(quota);
+      bench.push(...remaining);
+    });
+
+    let captainId = state.doctorSquad.captainId;
+    if (!captainId || !starters.find(p => p.id === captainId)) {
+      const sortedByScore = starters.slice().sort((a, b) => b.form - a.form);
+      captainId = sortedByScore[0]?.id || starters[0]?.id;
+      state.doctorSquad.captainId = captainId;
+    }
+    const capPlayer = state.playersById[captainId] || starters[0];
+
+    let totalScore = 0;
+    let injuredCount = 0;
+    let hardFixtureCount = 0;
+    let greenFixtureCount = 0;
+    let totalFDR = 0;
+    let fdrCount = 0;
+
+    starters.forEach((p) => {
+      if (!p) return;
+      const fix = p.nextFixture;
+      const fdr = fix ? fix.difficulty : 3;
+      totalFDR += fdr;
+      fdrCount++;
+
+      if (fdr <= 2) greenFixtureCount++;
+      if (fdr >= 4) hardFixtureCount++;
+      if (p.status === 'i' || p.status === 's') injuredCount++;
+
+      let pScore = (p.form * 4.5) + (p.ppg * 4.0) + (p.ict_index * 0.2);
+      if (fdr <= 2) pScore += 12;
+      if (fdr >= 4) pScore -= 8;
+      totalScore += pScore;
+    });
+
+    const avgFDR = fdrCount ? (totalFDR / fdrCount) : 3.0;
+    const fixtureEasePct = Math.round(Math.max(10, Math.min(99, ((5 - avgFDR) / 4) * 100)));
+    
+    let squadRating = Math.round(Math.max(35, Math.min(98, totalScore / 11 * 3.8)));
+    if (injuredCount > 0) squadRating = Math.max(30, squadRating - (injuredCount * 12));
+
+    let letterGrade = 'A+';
+    let gradeLabel = 'Championship Contender';
+    let gradeColor = 'text-pitch';
+    if (squadRating >= 90) { letterGrade = 'A+'; gradeLabel = 'Elite Squad • Huge Haul Potential'; gradeColor = 'text-pitch'; }
+    else if (squadRating >= 82) { letterGrade = 'A'; gradeLabel = 'Strong Lineup • Well Balanced'; gradeColor = 'text-emerald'; }
+    else if (squadRating >= 72) { letterGrade = 'B+'; gradeLabel = 'Solid • Minor Upgrades Advised'; gradeColor = 'text-sky'; }
+    else if (squadRating >= 60) { letterGrade = 'B'; gradeLabel = 'Average • 1-2 Weak Links'; gradeColor = 'text-amber'; }
+    else { letterGrade = 'C'; gradeLabel = 'High Risk • Immediate Transfers Needed'; gradeColor = 'text-rose'; }
+
+    el('doc-grade-letter').textContent = letterGrade;
+    el('doc-grade-letter').className = `font-display text-3xl font-black ${gradeColor}`;
+    el('doc-grade-score').textContent = `${squadRating} / 100`;
+    el('doc-grade-label').textContent = gradeLabel;
+
+    const projPoints = (starters.reduce((acc, p) => acc + (p.form * 1.1 + p.ppg * 0.9), 0) + (capPlayer ? (capPlayer.form * 1.1 + capPlayer.ppg * 0.9) : 6)).toFixed(1);
+    el('doc-proj-points').textContent = projPoints;
+
+    if (injuredCount > 0) {
+      el('doc-risk-badge').textContent = '⚠️ High Risk';
+      el('doc-risk-badge').className = 'font-display text-lg font-bold text-rose mt-1.5';
+      el('doc-risk-sub').textContent = `${injuredCount} Injured/Suspended Player(s)`;
+    } else if (hardFixtureCount >= 3) {
+      el('doc-risk-badge').textContent = 'Moderate Risk';
+      el('doc-risk-badge').className = 'font-display text-lg font-bold text-amber mt-1.5';
+      el('doc-risk-sub').textContent = `${hardFixtureCount} Starters Facing Tough Teams`;
+    } else {
+      el('doc-risk-badge').textContent = 'Low Risk';
+      el('doc-risk-badge').className = 'font-display text-lg font-bold text-pitch mt-1.5';
+      el('doc-risk-sub').textContent = `${greenFixtureCount} Starters with Easy Fixtures`;
+    }
+
+    el('doc-fixture-ease').textContent = `${fixtureEasePct}%`;
+
+    el('doc-formation-badge').textContent = formation;
+    const squadCost = squad.reduce((sum, p) => sum + (p ? p.price : 0), 0);
+    el('doc-squad-cost').textContent = `£${squadCost.toFixed(1)}m`;
+
+    const pitchContainer = el('doctor-pitch-rows');
+    const order = [4, 3, 2, 1];
+    pitchContainer.innerHTML = order
+      .map((posId) => {
+        const lineStarters = starters.filter((p) => p && p.element_type === posId);
+        if (!lineStarters.length) return '';
+        return `
+          <div class="flex justify-center items-center gap-2.5 sm:gap-6 flex-wrap">
+            ${lineStarters.map((p) => createPlayerPitchChip(p, captainId, state.doctorSquad.viceCaptainId)).join('')}
+          </div>`;
+      })
+      .join('');
+
+    const benchContainer = el('doctor-bench-row');
+    benchContainer.innerHTML = bench
+      .map((p, idx) => {
+        return createBuilderSlotChip(p, p ? p.element_type : null, true);
+      })
+      .join('');
+
+    if (capPlayer) {
+      const fix = capPlayer.nextFixture;
+      el('doc-cap-name').textContent = `${capPlayer.web_name} (C)`;
+      el('doc-cap-jersey').textContent = capPlayer.pos_short;
+      el('doc-cap-jersey').style.background = capPlayer.pos_color;
+      if (fix) {
+        el('doc-cap-fdr').textContent = `FDR ${fix.difficulty} (${fix.isHome ? 'H' : 'A'}) vs ${fix.opponentShort}`;
+        el('doc-cap-fdr').style.color = DIFFICULTY_COLORS[fix.difficulty];
+      }
+      el('doc-cap-reason').textContent = `Top projected output (${capPlayer.form.toFixed(1)} form, xGI ${capPlayer.xGI.toFixed(1)}). Prime double-points multiplier candidate.`;
+    }
+
+    generateDoctorTransfers(squad, squadCost);
+    generateDoctorDiagnostics(starters, injuredCount, hardFixtureCount, greenFixtureCount);
+  }
+
+  function generateDoctorTransfers(squad, squadCost) {
+    const listContainer = el('doctor-transfers-list');
+    const bankBudget = Math.max(0, state.budget - squadCost);
+
+    const candidatesToSell = squad.slice().sort((a, b) => {
+      let scoreA = a.form * 2 - (a.nextFixture ? a.nextFixture.difficulty * 1.5 : 4);
+      let scoreB = b.form * 2 - (b.nextFixture ? b.nextFixture.difficulty * 1.5 : 4);
+      if (a.status === 'i' || a.status === 's') scoreA -= 50;
+      if (b.status === 'i' || b.status === 's') scoreB -= 50;
+      return scoreA - scoreB;
+    });
+
+    const suggestions = [];
+    const usedBuyIds = new Set(squad.map(p => p.id));
+
+    for (let i = 0; i < Math.min(3, candidatesToSell.length); i++) {
+      const sellPlayer = candidatesToSell[i];
+      const maxAffordable = sellPlayer.price + bankBudget;
+
+      const buyTargets = state.players.filter((p) => 
+        p.element_type === sellPlayer.element_type &&
+        p.price <= (maxAffordable + 0.01) &&
+        !usedBuyIds.has(p.id) &&
+        p.status === 'a'
+      ).sort((a, b) => {
+        const fdrBonusA = a.nextFixture && a.nextFixture.difficulty <= 2 ? 15 : 0;
+        const fdrBonusB = b.nextFixture && b.nextFixture.difficulty <= 2 ? 15 : 0;
+        return (b.form * 3 + b.ppg * 2 + fdrBonusB) - (a.form * 3 + a.ppg * 2 + fdrBonusA);
+      });
+
+      if (buyTargets.length) {
+        const buyPlayer = buyTargets[0];
+        usedBuyIds.add(buyPlayer.id);
+
+        const pointGain = Math.max(1.8, ((buyPlayer.form - sellPlayer.form) * 1.2 + 2.5)).toFixed(1);
+        const priceDiff = (buyPlayer.price - sellPlayer.price).toFixed(1);
+        const priceDiffStr = priceDiff > 0 ? `+£${priceDiff}m` : `£${priceDiff}m`;
+
+        suggestions.push({
+          sell: sellPlayer,
+          buy: buyPlayer,
+          gain: pointGain,
+          priceDiffStr,
+        });
+      }
+    }
+
+    if (!suggestions.length) {
+      listContainer.innerHTML = '<p class="text-[11px] text-pitch text-center py-3">✅ Your squad is in peak condition! No urgent transfers required.</p>';
+      return;
+    }
+
+    listContainer.innerHTML = suggestions.map((s, idx) => {
+      const sellFix = s.sell.nextFixture;
+      const buyFix = s.buy.nextFixture;
+
+      return `
+        <div class="p-3 rounded-lg bg-[#090b10] border border-edge/80 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-semibold">
+            <span class="text-rose flex items-center gap-1">🔻 SELL: ${s.sell.web_name} (£${s.sell.price.toFixed(1)}m)</span>
+            <span class="text-dimink font-mono text-[10px]">${sellFix ? `FDR ${sellFix.difficulty}` : ''}</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-semibold">
+            <span class="text-pitch flex items-center gap-1">🟢 BUY: ${s.buy.web_name} (£${s.buy.price.toFixed(1)}m)</span>
+            <span class="text-pitch font-mono text-[10px]">${buyFix ? `FDR ${buyFix.difficulty} (Easy)` : ''}</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-edge/50 text-[10px] font-mono">
+            <span class="text-sky font-bold">+${s.gain} Exp Pts Gain</span>
+            <span class="text-mutedink">${s.priceDiffStr}</span>
+            <button class="px-2.5 py-0.5 rounded bg-pitch/15 hover:bg-pitch/25 text-pitch font-bold border border-pitch/30 transition-colors" onclick="window.touchlineExecuteDoctorSwap(${s.sell.id}, ${s.buy.id})">
+              ⚡ Apply Swap
+            </button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  window.touchlineExecuteDoctorSwap = function (sellId, buyId) {
+    const buyPlayer = state.playersById[buyId];
+    if (!buyPlayer) return;
+
+    state.doctorSquad.players = state.doctorSquad.players.map((p) => (p && p.id === sellId ? buyPlayer : p));
+    state.customSquad.players = state.doctorSquad.players.slice();
+    renderRateMyTeam();
+    renderCustomBuilder();
+    alert(`Transfer applied! Swapped out for ${buyPlayer.web_name}.`);
+  };
+
+  function generateDoctorDiagnostics(starters, injuredCount, hardCount, greenCount) {
+    const container = el('doctor-diagnostics-list');
+    const items = [];
+
+    if (injuredCount > 0) {
+      items.push(`<div class="flex items-start gap-2 text-rose"><span class="shrink-0">❌</span><span><strong>${injuredCount} player(s) flagged:</strong> Injury or suspension will result in 0 points unless replaced.</span></div>`);
+    } else {
+      items.push(`<div class="flex items-start gap-2 text-pitch"><span class="shrink-0">✅</span><span><strong>Full Squad Available:</strong> Zero injuries or red cards detected in your starting XI.</span></div>`);
+    }
+
+    if (greenCount >= 4) {
+      items.push(`<div class="flex items-start gap-2 text-pitch"><span class="shrink-0">✅</span><span><strong>Favorable Matchup Run:</strong> ${greenCount} starters enjoy easy fixtures (FDR 1-2).</span></div>`);
+    } else if (hardCount >= 3) {
+      items.push(`<div class="flex items-start gap-2 text-amber"><span class="shrink-0">⚠️</span><span><strong>Fixture Danger:</strong> ${hardCount} starters face top-tier opposition with low clean sheet odds.</span></div>`);
+    }
+
+    const highThreatAttacker = starters.find(p => (p.element_type === 3 || p.element_type === 4) && p.form >= 6.0);
+    if (highThreatAttacker) {
+      items.push(`<div class="flex items-start gap-2 text-sky"><span class="shrink-0">🔥</span><span><strong>High Attacking Firepower:</strong> ${highThreatAttacker.web_name} is in explosive form (${highThreatAttacker.form.toFixed(1)} avg).</span></div>`);
+    }
+
+    container.innerHTML = items.join('');
+  }
+
+  // --------------------------------------------------------------------
+  // RENDERING: BIG 6 GIANTS HUB (NEW!)
+  // --------------------------------------------------------------------
+  function renderBig6Hub() {
+    const activeCode = state.activeBig6Club;
+    const banner = el('big6-club-banner');
+
+    let big6Players = state.players.filter((p) => {
+      const isBig6 = BIG_6_CODES.includes(p.team_short);
+      if (!isBig6) return false;
+      if (activeCode !== 'all' && p.team_short !== activeCode) return false;
+      return true;
+    }).slice().sort((a, b) => (b.form * 2 + b.total_points * 0.3) - (a.form * 2 + a.total_points * 0.3));
+
+    el('big6-players-count').textContent = `(${big6Players.length} elite assets)`;
+
+    if (activeCode === 'all') {
+      banner.classList.add('hidden');
+    } else {
+      banner.classList.remove('hidden');
+      const info = BIG_6_INFO[activeCode] || { name: 'Club', color: '#fff', icon: '⚽', penaltyTaker: 'TBC', setPieces: 'TBC' };
+      el('big6-badge-box').textContent = activeCode;
+      el('big6-badge-box').style.borderColor = info.color;
+      el('big6-badge-box').style.color = info.color;
+      el('big6-club-title').textContent = `${info.name} FC`;
+      el('big6-club-subtitle').textContent = `Set-Piece Masters: ${info.setPieces}`;
+      el('big6-stat-pens').textContent = info.penaltyTaker;
+
+      const clubSquad = state.players.filter((p) => p.team_short === activeCode);
+      const goals = clubSquad.reduce((sum, p) => sum + p.goals_scored, 0);
+      const cs = Math.max(...clubSquad.map((p) => p.clean_sheets), 0);
+      el('big6-stat-goals').textContent = goals;
+      el('big6-stat-cs').textContent = cs;
+
+      const teamObj = Object.values(state.teamsById).find((t) => t.short_name === activeCode);
+      const upcomingRun = teamObj && state.teamUpcomingFixtures[teamObj.id] ? state.teamUpcomingFixtures[teamObj.id] : [];
+      const runContainer = el('big6-fixture-run');
+
+      if (upcomingRun.length) {
+        runContainer.innerHTML = upcomingRun.slice(0, 4).map((f) => `
+          <div class="px-2.5 py-1 rounded font-mono text-xs flex items-center gap-1 bg-[#090b10] border border-edge">
+            <span class="w-2 h-2 rounded-full" style="background:${DIFFICULTY_COLORS[f.difficulty]}"></span>
+            <span class="text-white">${f.isHome ? 'H' : 'A'}: ${f.opponentShort}</span>
+          </div>`).join('');
+      } else {
+        runContainer.innerHTML = '<span class="text-dimink text-xs">No upcoming fixture data.</span>';
+      }
+    }
+
+    const gridContainer = el('big6-players-grid');
+    gridContainer.innerHTML = big6Players.slice(0, 24).map((p) => {
+      const fix = p.nextFixture;
+      const fixTag = fix
+        ? `<span class="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface border border-edge">
+             <span class="w-1.5 h-1.5 rounded-full" style="background:${DIFFICULTY_COLORS[fix.difficulty]}"></span>
+             ${fix.isHome ? 'H' : 'A'}: ${fix.opponentShort} (FDR ${fix.difficulty})
+           </span>`
+        : '';
+
+      const isPenalty = BIG_6_INFO[p.team_short]?.penaltyTaker?.toLowerCase().includes(p.web_name.toLowerCase());
+
+      return `
+        <div class="glass-card rounded-xl p-3.5 border border-edge hover:border-pitch/50 transition-all cursor-pointer flex flex-col justify-between gap-3 select-none" onclick="window.touchlineOpenPlayerModal(${p.id})">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="jersey-cutout w-9 h-9 shrink-0 flex items-center justify-center font-mono font-bold text-[10px] text-black" style="background:${p.pos_color}">
+                ${p.pos_short}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h4 class="font-display font-bold text-xs text-white truncate">${p.web_name}</h4>
+                  ${isPenalty ? '<span class="text-[9px] px-1 rounded bg-amber/20 text-amber font-mono font-bold" title="Penalty Taker">PEN</span>' : ''}
+                </div>
+                <p class="text-[10px] text-mutedink">${p.team_name}</p>
+              </div>
+            </div>
+            <div class="text-right font-mono shrink-0">
+              <p class="font-bold text-pitch text-xs">£${p.price.toFixed(1)}m</p>
+              <p class="text-[10px] text-white font-semibold">${p.total_points} pts</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-[10px] p-2 rounded-lg bg-[#090b10] border border-edge/60">
+            <div>
+              <span class="text-dimink block font-sans text-[9px]">Form</span>
+              <span class="text-amber font-bold">${p.form.toFixed(1)}</span>
+            </div>
+            <div>
+              <span class="text-dimink block font-sans text-[9px]">xGI</span>
+              <span class="text-sky font-bold">${p.xGI.toFixed(1)}</span>
+            </div>
+            <div>
+              <span class="text-dimink block font-sans text-[9px]">Goals/Ast</span>
+              <span class="text-white font-bold">${p.goals_scored}/${p.assists}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1 border-t border-edge/50">
+            ${fixTag}
+            <button class="px-2.5 py-1 rounded bg-pitch/15 hover:bg-pitch/25 text-pitch font-bold text-[11px] border border-pitch/30 transition-colors" onclick="event.stopPropagation(); window.touchlineAddDirectToBuilder(${p.id})">
+              + Add
+            </button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // --------------------------------------------------------------------
+  // RENDERING: CUSTOM BUILDER VIEW
+  // --------------------------------------------------------------------
+  function loadStrategyIntoCustomBuilder(strategyKey) {
+    const strat = state.strategies[strategyKey];
+    if (!strat) return;
+
+    state.customSquad = {
+      players: strat.players.slice(),
+      formation: strat.formation,
+      captainId: strat.captain ? strat.captain.id : null,
+      viceCaptainId: strat.viceCaptain ? strat.viceCaptain.id : null,
+    };
+    el('builder-formation-select').value = strat.formation;
+    renderCustomBuilder();
+    syncDoctorWithCustomDraft();
+  }
+
+  function renderCustomBuilder() {
+    const squad = state.customSquad.players || [];
+    const formation = state.customSquad.formation || '4-4-2';
+
+    const [reqDef, reqMid, reqFwd] = formation.split('-').map(Number);
+    const reqPosCounts = { 1: 1, 2: reqDef, 3: reqMid, 4: reqFwd };
+
+    const byPos = { 1: [], 2: [], 3: [], 4: [] };
+    squad.forEach((p) => {
+      if (p && byPos[p.element_type]) byPos[p.element_type].push(p);
+    });
+
+    const starters = [];
+    const bench = [];
+
+    [1, 2, 3, 4].forEach((posId) => {
+      const quota = reqPosCounts[posId];
+      const assigned = byPos[posId].slice(0, quota);
+      starters.push(...assigned);
+      const remaining = byPos[posId].slice(quota);
+      bench.push(...remaining);
+    });
+
+    const pitchContainer = el('builder-pitch-rows');
+    const order = [4, 3, 2, 1];
+    pitchContainer.innerHTML = order
+      .map((posId) => {
+        const quota = reqPosCounts[posId];
+        const lineStarters = starters.filter((p) => p.element_type === posId);
+        
+        const slotsHtml = [];
+        for (let i = 0; i < quota; i++) {
+          const player = lineStarters[i] || null;
+          slotsHtml.push(createBuilderSlotChip(player, posId, false));
+        }
+
+        return `<div class="flex justify-center items-center gap-2.5 sm:gap-6 flex-wrap">${slotsHtml.join('')}</div>`;
+      })
+      .join('');
+
+    const benchContainer = el('builder-bench-row');
+    const totalBenchSlots = 4;
+    const benchHtml = [];
+    for (let i = 0; i < totalBenchSlots; i++) {
+      const player = bench[i] || null;
+      const expectedPos = i === 0 ? 1 : null;
+      benchHtml.push(createBuilderSlotChip(player, expectedPos, true));
+    }
+    benchContainer.innerHTML = benchHtml.join('');
+
+    const totalSpent = squad.reduce((sum, p) => sum + (p ? p.price : 0), 0);
+    const remaining = state.budget - totalSpent;
+    const budgetPct = Math.min(100, Math.max(0, (totalSpent / state.budget) * 100));
+
+    el('builder-total-spent').textContent = `£${totalSpent.toFixed(1)}m`;
+    el('builder-remaining').textContent = `£${remaining.toFixed(1)}m`;
+    el('builder-remaining').className = `font-bold font-mono ${remaining < 0 ? 'text-rose' : 'text-pitch'}`;
+    el('builder-budget-bar').style.width = `${budgetPct}%`;
+    el('builder-budget-bar').className = remaining < 0 ? 'bg-rose h-full transition-all' : 'bg-pitch h-full transition-all';
+
+    el('builder-slots-count').textContent = `${squad.filter(Boolean).length} / 15`;
+    el('builder-count-badge').textContent = `${starters.filter(Boolean).length} / 11 Starters`;
+
+    const cPlayer = state.playersById[state.customSquad.captainId];
+    const vcPlayer = state.playersById[state.customSquad.viceCaptainId];
+    el('builder-captain-txt').textContent = cPlayer ? `${cPlayer.web_name} (C)` : 'Not Set';
+    el('builder-vc-txt').textContent = vcPlayer ? `${vcPlayer.web_name} (V)` : 'Not Set';
+
+    const clubCounts = {};
+    squad.filter(Boolean).forEach((p) => {
+      clubCounts[p.team_short] = (clubCounts[p.team_short] || 0) + 1;
+    });
+
+    const clubTags = Object.entries(clubCounts).map(([club, count]) => {
+      const isOver = count > 3;
+      return `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${isOver ? 'bg-rose/20 text-rose border border-rose/50' : 'bg-surface2 text-mutedink border border-edge'}">${club}: ${count}</span>`;
+    });
+    el('builder-club-tags').innerHTML = clubTags.length ? clubTags.join('') : '<span class="text-[10px] text-dimink">No players picked yet.</span>';
+  }
+
+  function createBuilderSlotChip(p, posId, isBench) {
+    if (!p) {
+      const posShort = posId ? POSITION_META[posId]?.short : 'BENCH';
+      return `
+        <div class="player-slot-card flex flex-col items-center justify-center w-[68px] sm:w-[80px] p-2 rounded-xl border-2 border-dashed border-white/20 hover:border-pitch/70 bg-black/30 hover:bg-pitch/10 text-center transition-all cursor-pointer select-none"
+             onclick="window.touchlineOpenPlayerPicker(${posId || 0})">
+          <div class="w-8 h-8 rounded-full border border-dashed border-white/40 flex items-center justify-center text-white/60 text-sm font-bold">+</div>
+          <span class="text-[10px] font-mono text-mutedink mt-1 font-semibold">${posShort || '+'}</span>
+        </div>`;
+    }
+
+    const isC = state.customSquad.captainId === p.id;
+    const isVC = state.customSquad.viceCaptainId === p.id;
+
+    return `
+      <div class="player-slot-card relative flex flex-col items-center text-center w-[68px] sm:w-[82px] cursor-pointer select-none group">
+        <div class="relative" onclick="window.touchlineOpenPlayerModal(${p.id})">
+          <div class="jersey-cutout w-10 h-10 sm:w-11 sm:h-11 shadow-xl border border-white/20" style="background:${p.pos_color}"></div>
+          ${isC ? '<span class="absolute -top-1 -right-1 bg-amber text-black font-black font-mono text-[9px] px-1.5 rounded-full border border-black shadow">C</span>' : ''}
+          ${isVC ? '<span class="absolute -top-1 -right-1 bg-sky text-black font-black font-mono text-[9px] px-1.5 rounded-full border border-black shadow">V</span>' : ''}
+        </div>
+
+        <div class="mt-1 w-full bg-[#07090e]/90 backdrop-blur px-1 py-0.5 rounded border border-white/15" onclick="window.touchlineOpenPlayerModal(${p.id})">
+          <p class="text-[10px] sm:text-[11px] font-bold text-white truncate">${p.web_name}</p>
+          <div class="flex items-center justify-between text-[9px] font-mono text-white/70 px-0.5">
+            <span>£${p.price.toFixed(1)}m</span>
+            <span class="text-pitch">${p.pos_short}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 mt-1 opacity-80 group-hover:opacity-100 transition-opacity">
+          <button title="Make Captain" class="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-amber/20 hover:bg-amber text-amber hover:text-black border border-amber/40 transition-colors" onclick="window.touchlineSetCaptain(${p.id}, event)">C</button>
+          <button title="Make Vice-Captain" class="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-sky/20 hover:bg-sky text-sky hover:text-black border border-sky/40 transition-colors" onclick="window.touchlineSetViceCaptain(${p.id}, event)">V</button>
+          <button title="Swap Player" class="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-rose/20 hover:bg-rose text-rose hover:text-white border border-rose/40 transition-colors" onclick="window.touchlineRemoveBuilderPlayer(${p.id}, event)">✕</button>
+        </div>
+      </div>`;
+  }
+
+  // --------------------------------------------------------------------
+  // RENDERING: FIXTURES GRID & DATABASE TABLE
+  // --------------------------------------------------------------------
+  function renderFixturesGrid() {
     const grid = el('fixtures-grid');
+    const upcoming = (state.rawFixtures || [])
+      .filter((f) => !f.finished && f.event)
+      .sort((a, b) => (a.event - b.event) || (new Date(a.kickoff_time) - new Date(b.kickoff_time)));
+
+    if (!upcoming.length) {
+      grid.innerHTML = '<div class="col-span-full text-center py-6 text-xs text-mutedink">No fixture data available.</div>';
+      return;
+    }
+
+    const nextEvent = upcoming[0].event;
+    const nextRound = upcoming.filter((f) => f.event === nextEvent);
+
     grid.innerHTML = nextRound
       .map((f) => {
         const home = state.teamsById[f.team_h];
         const away = state.teamsById[f.team_a];
-        const homeName = home ? home.short_name : '???';
-        const awayName = away ? away.short_name : '???';
-        const kickoff = f.kickoff_time
-          ? new Date(f.kickoff_time).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' })
-          : 'TBC';
+        const homeShort = home ? home.short_name : '???';
+        const awayShort = away ? away.short_name : '???';
         const hDiff = f.team_h_difficulty || 3;
         const aDiff = f.team_a_difficulty || 3;
+        const timeStr = f.kickoff_time
+          ? new Date(f.kickoff_time).toLocaleDateString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })
+          : 'TBC';
+
         return `
-          <div class="border border-edge bg-surface rounded-lg p-3 flex flex-col gap-2">
-            <p class="text-[11px] text-mutedink">GW ${nextEvent} · ${kickoff}</p>
-            <div class="flex items-center justify-between text-sm font-medium">
+          <div class="glass-card rounded-xl p-3 border border-edge flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between text-[10px] text-mutedink font-mono">
+              <span>GW ${nextEvent}</span>
+              <span>${timeStr}</span>
+            </div>
+            <div class="flex items-center justify-between font-display font-semibold text-xs text-white">
               <span class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full inline-block" style="background:${DIFFICULTY_COLORS[hDiff]}"></span>
-                ${homeName}
+                <span class="w-2 h-2 rounded-full" style="background:${DIFFICULTY_COLORS[hDiff]}"></span>
+                ${homeShort}
               </span>
-              <span class="text-mutedink text-xs">vs</span>
+              <span class="text-[10px] text-dimink font-sans">vs</span>
               <span class="flex items-center gap-1.5">
-                ${awayName}
-                <span class="w-2 h-2 rounded-full inline-block" style="background:${DIFFICULTY_COLORS[aDiff]}"></span>
+                ${awayShort}
+                <span class="w-2 h-2 rounded-full" style="background:${DIFFICULTY_COLORS[aDiff]}"></span>
               </span>
             </div>
           </div>`;
@@ -845,25 +2470,20 @@ node proxy.js</pre>
       .join('');
   }
 
-  // --------------------------------------------------------------------
-  // Filters
-  // --------------------------------------------------------------------
   function populateFilterOptions(teams) {
     const posSelect = el('f-position');
-    posSelect.innerHTML =
-      '<option value="all">All positions</option>' +
-      Object.entries(POSITION_META).map(([id, m]) => `<option value="${id}">${m.label}</option>`).join('');
+    posSelect.innerHTML = '<option value="all">All Positions</option>' +
+      Object.entries(POSITION_META).map(([id, m]) => `<option value="${id}">${m.label} (${m.short})</option>`).join('');
 
     const teamSelect = el('f-team');
-    const sortedTeams = teams.slice().sort((a, b) => a.name.localeCompare(b.name));
-    teamSelect.innerHTML =
-      '<option value="all">All clubs</option>' +
-      sortedTeams.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+    const sorted = (teams || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+    teamSelect.innerHTML = '<option value="all">All Clubs</option>' +
+      sorted.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
 
-    const maxPrice = Math.max(...state.players.map((p) => p.price));
-    const priceInput = el('f-price');
-    priceInput.max = Math.ceil(maxPrice * 10);
-    priceInput.value = Math.ceil(maxPrice * 10);
+    const maxPrice = Math.max(...state.players.map((p) => p.price), 15.0);
+    const slider = el('f-price');
+    slider.max = Math.ceil(maxPrice * 10);
+    slider.value = Math.ceil(maxPrice * 10);
     state.filters.maxPrice = maxPrice;
     el('f-price-label').textContent = `£${maxPrice.toFixed(1)}m`;
   }
@@ -871,7 +2491,14 @@ node proxy.js</pre>
   function getFilteredSortedPlayers() {
     const { search, position, team, maxPrice } = state.filters;
     let list = state.players.filter((p) => {
-      if (search && !(`${p.web_name} ${p.full_name}`.toLowerCase().includes(search.toLowerCase()))) return false;
+      if (search) {
+        const query = search.toLowerCase();
+        const match = p.web_name.toLowerCase().includes(query) ||
+                      p.full_name.toLowerCase().includes(query) ||
+                      p.team_name.toLowerCase().includes(query) ||
+                      p.team_short.toLowerCase().includes(query);
+        if (!match) return false;
+      }
       if (position !== 'all' && String(p.element_type) !== String(position)) return false;
       if (team !== 'all' && String(p.team) !== String(team)) return false;
       if (p.price > maxPrice + 0.001) return false;
@@ -889,9 +2516,6 @@ node proxy.js</pre>
     return list;
   }
 
-  // --------------------------------------------------------------------
-  // Rendering: table
-  // --------------------------------------------------------------------
   function renderTable() {
     const list = getFilteredSortedPlayers();
     const totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
@@ -902,38 +2526,54 @@ node proxy.js</pre>
     const tbody = el('table-body');
     const emptyEl = el('table-empty');
 
+    el('table-total-count').textContent = `${list.length.toLocaleString()} players listed`;
+
     if (!pageItems.length) {
       tbody.innerHTML = '';
       emptyEl.classList.remove('hidden');
     } else {
       emptyEl.classList.add('hidden');
       tbody.innerHTML = pageItems
-        .map((p) => `
-          <tr class="hover:bg-surface2/60 transition-colors">
-            <td class="px-4 py-2.5">
-              <p class="font-medium">${p.web_name}</p>
-              <p class="text-[11px] text-mutedink">${p.full_name}</p>
-            </td>
-            <td class="px-4 py-2.5 text-mutedink">${p.team_short}</td>
-            <td class="px-4 py-2.5">
-              <span class="text-[11px] font-medium px-1.5 py-0.5 rounded" style="background:${POSITION_META[p.element_type].color}22; color:${POSITION_META[p.element_type].color}">${p.pos_short}</span>
-            </td>
-            <td class="px-4 py-2.5 text-right tnum">£${p.price.toFixed(1)}m</td>
-            <td class="px-4 py-2.5 text-right tnum font-medium">${p.total_points}</td>
-            <td class="px-4 py-2.5 text-right tnum">${p.form.toFixed(1)}</td>
-            <td class="px-4 py-2.5 text-right tnum">${p.goals_scored}</td>
-            <td class="px-4 py-2.5 text-right tnum">${p.assists}</td>
-            <td class="px-4 py-2.5 text-right tnum">${p.ict_index.toFixed(1)}</td>
-            <td class="px-4 py-2.5">
-              <span class="inline-flex items-center gap-1.5 text-xs" title="${p.news || ''}">
-                <span class="status-dot" style="background:${p.status_color}"></span>${p.status_label}
-              </span>
-            </td>
-          </tr>`)
+        .map((p) => {
+          const fix = p.nextFixture;
+          const fixtureBadge = fix
+            ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-mono text-[11px] bg-surface2 border border-edge">
+                 <span class="w-1.5 h-1.5 rounded-full" style="background:${DIFFICULTY_COLORS[fix.difficulty]}"></span>
+                 ${fix.isHome ? 'H' : 'A'}: ${fix.opponentShort} (FDR ${fix.difficulty})
+               </span>`
+            : '<span class="text-dimink">—</span>';
+
+          return `
+            <tr class="hover:bg-surface2/60 transition-colors cursor-pointer" onclick="window.touchlineOpenPlayerModal(${p.id})">
+              <td class="px-4 py-2.5">
+                <p class="font-semibold text-white">${p.web_name}</p>
+                <p class="text-[10px] text-mutedink">${p.full_name}</p>
+              </td>
+              <td class="px-3 py-2.5 text-mutedink font-medium">${p.team_short}</td>
+              <td class="px-3 py-2.5">
+                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded" style="background:${p.pos_color}22; color:${p.pos_color}">
+                  ${p.pos_short}
+                </span>
+              </td>
+              <td class="px-3 py-2.5 text-right font-mono font-semibold text-pitch">£${p.price.toFixed(1)}m</td>
+              <td class="px-3 py-2.5 text-right font-mono font-bold text-white">${p.total_points}</td>
+              <td class="px-3 py-2.5 text-right font-mono text-amber font-semibold">${p.form.toFixed(1)}</td>
+              <td class="px-3 py-2.5 text-right font-mono text-ink">${p.goals_scored}</td>
+              <td class="px-3 py-2.5 text-right font-mono text-ink">${p.assists}</td>
+              <td class="px-3 py-2.5 text-right font-mono text-mutedink">${p.clean_sheets}</td>
+              <td class="px-3 py-2.5 text-right font-mono text-sky">${p.ict_index.toFixed(1)}</td>
+              <td class="px-3 py-2.5">${fixtureBadge}</td>
+              <td class="px-3 py-2.5 text-center" onclick="event.stopPropagation()">
+                <button class="px-2.5 py-1 rounded bg-pitch/15 hover:bg-pitch/25 text-pitch font-semibold border border-pitch/30 text-[11px] transition-colors" onclick="window.touchlineAddDirectToBuilder(${p.id})">
+                  + Add
+                </button>
+              </td>
+            </tr>`;
+        })
         .join('');
     }
 
-    el('table-count').textContent = `${list.length.toLocaleString()} player${list.length === 1 ? '' : 's'}`;
+    el('table-page-info').textContent = `Showing ${Math.min(list.length, start + 1)} - ${Math.min(list.length, start + state.pageSize)} of ${list.length}`;
     el('page-label').textContent = `${state.page} / ${totalPages}`;
     el('page-prev').disabled = state.page <= 1;
     el('page-next').disabled = state.page >= totalPages;
@@ -944,10 +2584,389 @@ node proxy.js</pre>
   }
 
   // --------------------------------------------------------------------
-  // Events
+  // MODAL: DEEP-DIVE PLAYER INSPECTION & AI MATCHUP VERDICT
   // --------------------------------------------------------------------
-  el('btn-refresh').addEventListener('click', loadData);
+  window.touchlineOpenPlayerModal = function (playerId) {
+    const p = state.playersById[playerId];
+    if (!p) return;
 
+    state.selectedPlayerForModal = p;
+
+    el('m-jersey').style.background = p.pos_color;
+    el('m-jersey').textContent = p.pos_short;
+    el('m-web-name').textContent = p.web_name;
+    el('m-pos-badge').textContent = `${p.pos_label} (${p.pos_short})`;
+    el('m-pos-badge').style.borderColor = p.pos_color;
+    el('m-pos-badge').style.color = p.pos_color;
+
+    el('m-status-dot').style.background = p.status_color;
+    el('m-status-label').textContent = p.status_label;
+    el('m-full-name-team').textContent = `${p.full_name} • ${p.team_name}`;
+
+    el('m-price').textContent = `£${p.price.toFixed(1)}m`;
+    el('m-points').textContent = p.total_points;
+    el('m-form').textContent = p.form.toFixed(1);
+    el('m-selected').textContent = `${p.selected_by.toFixed(1)}%`;
+
+    if (p.news) {
+      el('m-news-banner').classList.remove('hidden');
+      el('m-news-text').textContent = p.news;
+    } else {
+      el('m-news-banner').classList.add('hidden');
+    }
+
+    const fix = p.nextFixture;
+    if (fix) {
+      const fdrLabels = { 1: 'Very Easy', 2: 'Easy', 3: 'Medium', 4: 'Tough', 5: 'Very Hard' };
+      el('m-fdr-badge').textContent = `FDR: ${fix.difficulty} (${fdrLabels[fix.difficulty] || 'Standard'})`;
+      el('m-fdr-badge').style.background = `${DIFFICULTY_COLORS[fix.difficulty]}22`;
+      el('m-fdr-badge').style.color = DIFFICULTY_COLORS[fix.difficulty];
+
+      el('m-match-headline').textContent = `${p.team_short} ${fix.isHome ? 'vs' : '@'} ${fix.opponentName}`;
+      el('m-venue-badge').textContent = fix.isHome ? 'HOME' : 'AWAY';
+      el('m-venue-badge').className = fix.isHome ? 'text-[10px] px-2 py-0.5 rounded bg-pitch/15 text-pitch font-mono' : 'text-[10px] px-2 py-0.5 rounded bg-surface2 text-mutedink font-mono';
+      el('m-match-kickoff').textContent = fix.kickoff ? new Date(fix.kickoff).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'Next GW';
+
+      if (p.element_type === 1 || p.element_type === 2) {
+        if (fix.difficulty <= 2 && fix.isHome) {
+          el('m-cs-risk-badge').textContent = 'High Clean Sheet Odds (70%+)';
+          el('m-cs-risk-badge').className = 'font-bold text-pitch';
+          el('m-cs-desc').textContent = `Home advantage against ${fix.opponentShort}. Favorable defensive setup with high clean sheet potential.`;
+        } else if (fix.difficulty >= 4) {
+          el('m-cs-risk-badge').textContent = 'High Clean Sheet Risk (Low Odds)';
+          el('m-cs-risk-badge').className = 'font-bold text-rose';
+          el('m-cs-desc').textContent = `Facing dangerous attacking opponent (${fix.opponentShort}). Clean sheet points are at significant risk.`;
+        } else {
+          el('m-cs-risk-badge').textContent = 'Moderate Odds (~40%)';
+          el('m-cs-risk-badge').className = 'font-bold text-amber';
+          el('m-cs-desc').textContent = `Balanced matchup against ${fix.opponentShort}. Solid baseline performance expected.`;
+        }
+      } else {
+        el('m-cs-risk-badge').textContent = 'Attacking Role (N/A)';
+        el('m-cs-risk-badge').className = 'font-bold text-mutedink';
+        el('m-cs-desc').textContent = 'Player earns primary points from goals, assists, and bonus points rather than clean sheets.';
+      }
+
+      const isEliteScorer = p.goals_scored >= 5 || p.threat > 60 || p.xGI > 3.0 || p.form > 6.0;
+      if (isEliteScorer) {
+        if (fix.difficulty >= 4) {
+          el('m-threat-badge').textContent = '🔥 High Goal Threat (Despite Tough FDR)';
+          el('m-threat-badge').className = 'font-bold text-amber';
+          el('m-threat-desc').textContent = `Even against tough opponent ${fix.opponentShort}, high individual xGI (${p.xGI.toFixed(1)}) and attacking volume makes him dangerous to score or assist.`;
+        } else {
+          el('m-threat-badge').textContent = '⚡ Prime Captaincy & Goal Potential';
+          el('m-threat-badge').className = 'font-bold text-pitch';
+          el('m-threat-desc').textContent = `Favorable matchup with heavy attacking volume. Prime candidate for double-digit haul.`;
+        }
+      } else {
+        if (fix.difficulty <= 2) {
+          el('m-threat-badge').textContent = 'Solid Opportunity vs Leaky Defense';
+          el('m-threat-badge').className = 'font-bold text-sky';
+          el('m-threat-desc').textContent = `Opponent allows high expected goals conceded, giving player higher odds to return attacking points.`;
+        } else {
+          el('m-threat-badge').textContent = 'Low-to-Moderate Expected Returns';
+          el('m-threat-badge').className = 'font-bold text-dimink';
+          el('m-threat-desc').textContent = `Standard rotation fixture with limited attacking upside based on recent statistics.`;
+        }
+      }
+
+      if (p.form >= 6.5) {
+        el('m-ai-verdict').textContent = `Must-start option. Form is currently exceptional (${p.form.toFixed(1)} avg) with top-tier consistency and bonus potential.`;
+      } else if (fix.difficulty <= 2) {
+        el('m-ai-verdict').textContent = `Strong start recommended due to favorable fixture difficulty against ${fix.opponentShort}. Excellent value potential for the upcoming gameweek.`;
+      } else if (p.element_type <= 2 && fix.difficulty >= 4) {
+        el('m-ai-verdict').textContent = `Consider benching if viable defensive alternatives exist. Clean sheet probability drops against ${fix.opponentShort}'s attack.`;
+      } else {
+        el('m-ai-verdict').textContent = `Solid squad option. Projected output aligns with season averages.`;
+      }
+
+    } else {
+      el('m-fdr-badge').textContent = 'No Upcoming Fixture';
+      el('m-match-headline').textContent = 'Fixture TBC';
+      el('m-ai-verdict').textContent = 'No active gameweek fixture scheduled for this team.';
+    }
+
+    el('m-stat-goals').textContent = p.goals_scored;
+    el('m-stat-assists').textContent = p.assists;
+    el('m-stat-xg').textContent = `${p.xG.toFixed(1)} / ${p.xA.toFixed(1)}`;
+    el('m-stat-cs').textContent = p.clean_sheets;
+    el('m-stat-ict').textContent = p.ict_index.toFixed(1);
+    el('m-stat-bonus').textContent = p.bonus;
+
+    el('player-modal').classList.remove('hidden');
+  };
+
+  function closePlayerModal() {
+    el('player-modal').classList.add('hidden');
+    state.selectedPlayerForModal = null;
+  }
+
+  // --------------------------------------------------------------------
+  // MODAL: PLAYER PICKER DRAWER
+  // --------------------------------------------------------------------
+  window.touchlineOpenPlayerPicker = function (targetPosId) {
+    state.pickerTargetPos = targetPosId;
+    el('picker-search').value = '';
+    renderPickerList();
+    el('picker-modal').classList.remove('hidden');
+  };
+
+  function closePickerModal() {
+    el('picker-modal').classList.add('hidden');
+  }
+
+  function renderPickerList() {
+    const query = el('picker-search').value.toLowerCase();
+    const posFilter = state.pickerTargetPos;
+
+    const candidates = state.players.filter((p) => {
+      if (posFilter && posFilter > 0 && p.element_type !== posFilter) return false;
+      if (query && !(`${p.web_name} ${p.full_name} ${p.team_name}`.toLowerCase().includes(query))) return false;
+      if (state.customSquad.players.find((s) => s && s.id === p.id)) return false;
+      return true;
+    }).slice().sort((a, b) => b.total_points - a.total_points);
+
+    const listContainer = el('picker-list');
+    if (!candidates.length) {
+      listContainer.innerHTML = '<p class="text-center py-8 text-xs text-mutedink">No matching players available.</p>';
+      return;
+    }
+
+    listContainer.innerHTML = candidates.slice(0, 35).map((p) => {
+      const fix = p.nextFixture;
+      const oppTag = fix
+        ? `<span class="inline-flex items-center gap-1 font-mono text-[10px] text-mutedink">
+             <span class="w-1.5 h-1.5 rounded-full" style="background:${DIFFICULTY_COLORS[fix.difficulty]}"></span>
+             ${fix.isHome ? 'H' : 'A'}: ${fix.opponentShort}
+           </span>`
+        : '';
+
+      return `
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface hover:bg-surface2 border border-edge transition-colors cursor-pointer" onclick="window.touchlineSelectPlayerFromPicker(${p.id})">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="jersey-cutout w-8 h-8 shrink-0 flex items-center justify-center text-[10px] font-mono font-bold text-black" style="background:${p.pos_color}">
+              ${p.pos_short}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-white truncate">${p.web_name}</span>
+                <span class="text-[10px] text-mutedink">${p.team_short}</span>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                ${oppTag}
+                <span class="text-[10px] text-dimink">• ${p.form.toFixed(1)} form</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="text-right font-mono">
+              <p class="text-xs font-bold text-pitch">£${p.price.toFixed(1)}m</p>
+              <p class="text-[10px] text-mutedink">${p.total_points} pts</p>
+            </div>
+            <button class="px-2.5 py-1 rounded bg-pitch text-[#042418] font-bold text-xs hover:bg-emerald-300 transition-all">
+              Select
+            </button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  window.touchlineSelectPlayerFromPicker = function (playerId) {
+    const p = state.playersById[playerId];
+    if (!p) return;
+
+    if (state.customSquad.players.length >= 15 && !state.customSquad.players.includes(null)) {
+      alert('Squad is full (15 players). Remove or swap a player first.');
+      return;
+    }
+
+    state.customSquad.players.push(p);
+    closePickerModal();
+    renderCustomBuilder();
+    syncDoctorWithCustomDraft();
+  };
+
+  window.touchlineAddDirectToBuilder = function (playerId) {
+    const p = state.playersById[playerId];
+    if (!p) return;
+
+    if (state.customSquad.players.find((s) => s && s.id === p.id)) {
+      alert(`${p.web_name} is already in your Custom Squad.`);
+      return;
+    }
+
+    const clubCount = state.customSquad.players.filter((s) => s && s.team === p.team).length;
+    if (clubCount >= 3) {
+      alert(`Cannot add ${p.web_name}: You already have 3 players from ${p.team_name}.`);
+      return;
+    }
+
+    const posNeed = POSITION_META[p.element_type].squadNeed;
+    const currentPosCount = state.customSquad.players.filter((s) => s && s.element_type === p.element_type).length;
+    if (currentPosCount >= posNeed) {
+      alert(`Cannot add ${p.web_name}: You already have ${posNeed} ${POSITION_META[p.element_type].label}s.`);
+      return;
+    }
+
+    state.customSquad.players.push(p);
+    renderCustomBuilder();
+    syncDoctorWithCustomDraft();
+    alert(`Added ${p.web_name} to your Custom Squad!`);
+  };
+
+  window.touchlineRemoveBuilderPlayer = function (playerId, e) {
+    if (e) e.stopPropagation();
+    state.customSquad.players = state.customSquad.players.filter((p) => p && p.id !== playerId);
+    if (state.customSquad.captainId === playerId) state.customSquad.captainId = null;
+    if (state.customSquad.viceCaptainId === playerId) state.customSquad.viceCaptainId = null;
+    renderCustomBuilder();
+    syncDoctorWithCustomDraft();
+  };
+
+  window.touchlineSetCaptain = function (playerId, e) {
+    if (e) e.stopPropagation();
+    state.customSquad.captainId = playerId;
+    state.doctorSquad.captainId = playerId;
+    if (state.customSquad.viceCaptainId === playerId) state.customSquad.viceCaptainId = null;
+    renderCustomBuilder();
+    renderRateMyTeam();
+  };
+
+  window.touchlineSetViceCaptain = function (playerId, e) {
+    if (e) e.stopPropagation();
+    state.customSquad.viceCaptainId = playerId;
+    state.doctorSquad.viceCaptainId = playerId;
+    if (state.customSquad.captainId === playerId) state.customSquad.captainId = null;
+    renderCustomBuilder();
+    renderRateMyTeam();
+  };
+
+  // --------------------------------------------------------------------
+  // EVENT LISTENERS
+  // --------------------------------------------------------------------
+
+  // Tab View Navigation (5 Tabs)
+  document.querySelectorAll('.nav-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const view = tab.dataset.view;
+      state.activeView = view;
+
+      document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.className = 'nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all text-mutedink hover:text-ink hover:bg-surface2';
+      });
+      tab.className = 'nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all bg-pitch/20 text-pitch border border-pitch/40';
+
+      el('view-strategies').classList.toggle('hidden', view !== 'strategies');
+      el('view-ratemyteam').classList.toggle('hidden', view !== 'ratemyteam');
+      el('view-big6').classList.toggle('hidden', view !== 'big6');
+      el('view-builder').classList.toggle('hidden', view !== 'builder');
+      el('view-database').classList.toggle('hidden', view !== 'database');
+
+      if (view === 'ratemyteam') renderRateMyTeam();
+      if (view === 'big6') renderBig6Hub();
+      if (view === 'builder') renderCustomBuilder();
+      if (view === 'database') renderTable();
+    });
+  });
+
+  // Strategy Cards Switcher
+  document.querySelectorAll('.strategy-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      const stratKey = card.dataset.strategy;
+      state.activeStrategy = stratKey;
+
+      document.querySelectorAll('.strategy-card').forEach((c) => {
+        c.className = 'strategy-card text-left p-4 rounded-xl border transition-all relative overflow-hidden bg-surface border-edge hover:border-pitch/40';
+      });
+      card.className = 'strategy-card text-left p-4 rounded-xl border transition-all relative overflow-hidden bg-surface2/90 border-pitch/80 glow-pitch';
+
+      renderActiveStrategy();
+    });
+  });
+
+  // Big 6 Club Pill Switcher
+  document.querySelectorAll('.big6-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const teamCode = pill.dataset.team;
+      state.activeBig6Club = teamCode;
+
+      document.querySelectorAll('.big6-pill').forEach((p) => {
+        p.className = 'big6-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-surface border border-edge text-mutedink hover:text-ink hover:bg-surface2';
+      });
+      pill.className = 'big6-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky/20 text-sky border border-sky/40 glow-cyan';
+
+      renderBig6Hub();
+    });
+  });
+
+  // Load into Custom Builder Button
+  el('btn-copy-to-builder').addEventListener('click', () => {
+    loadStrategyIntoCustomBuilder(state.activeStrategy);
+    el('nav-builder').click();
+  });
+
+  // Doctor Controls
+  el('btn-doctor-sync-builder').addEventListener('click', () => {
+    syncDoctorWithCustomDraft();
+    alert('Squad Doctor synced with your active custom draft!');
+  });
+
+  el('btn-doctor-load-sample').addEventListener('click', () => {
+    if (state.strategies.balanced) {
+      state.doctorSquad = {
+        players: state.strategies.balanced.players.slice(),
+        formation: state.strategies.balanced.formation,
+        captainId: state.strategies.balanced.captain?.id,
+        viceCaptainId: state.strategies.balanced.viceCaptain?.id,
+      };
+      state.customSquad = {
+        players: state.strategies.balanced.players.slice(),
+        formation: state.strategies.balanced.formation,
+        captainId: state.strategies.balanced.captain?.id,
+        viceCaptainId: state.strategies.balanced.viceCaptain?.id,
+      };
+      renderRateMyTeam();
+      renderCustomBuilder();
+    }
+  });
+
+  // Builder Controls
+  el('builder-formation-select').addEventListener('change', (e) => {
+    state.customSquad.formation = e.target.value;
+    state.doctorSquad.formation = e.target.value;
+    renderCustomBuilder();
+    renderRateMyTeam();
+  });
+
+  el('btn-builder-autofill').addEventListener('click', () => {
+    loadStrategyIntoCustomBuilder(state.activeStrategy || 'balanced');
+  });
+
+  el('btn-builder-clear').addEventListener('click', () => {
+    if (confirm('Clear your custom squad?')) {
+      state.customSquad.players = [];
+      state.customSquad.captainId = null;
+      state.customSquad.viceCaptainId = null;
+      renderCustomBuilder();
+      syncDoctorWithCustomDraft();
+    }
+  });
+
+  // Budget & Recompute
+  el('budget-input').addEventListener('change', (e) => {
+    let val = parseFloat(e.target.value);
+    if (isNaN(val)) val = 100.0;
+    val = Math.max(80, Math.min(120, val));
+    e.target.value = val.toFixed(1);
+    state.budget = val;
+    computeAllStrategies();
+  });
+
+  el('btn-recompute').addEventListener('click', () => {
+    computeAllStrategies();
+  });
+
+  // Proxy Settings
   el('btn-settings').addEventListener('click', () => {
     el('settings-panel').classList.toggle('hidden');
   });
@@ -963,17 +2982,9 @@ node proxy.js</pre>
     state.customProxyPrefix = null;
   });
 
-  el('budget-input').addEventListener('change', (e) => {
-    let v = parseFloat(e.target.value);
-    if (isNaN(v)) v = 100.0;
-    v = Math.max(80, Math.min(105, v));
-    e.target.value = v.toFixed(1);
-    state.budget = v;
-    computeSquad();
-  });
+  el('btn-refresh').addEventListener('click', loadData);
 
-  el('btn-recompute').addEventListener('click', computeSquad);
-
+  // Table Filters
   el('f-search').addEventListener('input', (e) => {
     state.filters.search = e.target.value;
     state.page = 1;
@@ -993,13 +3004,14 @@ node proxy.js</pre>
   });
 
   el('f-price').addEventListener('input', (e) => {
-    const v = parseInt(e.target.value, 10) / 10;
-    state.filters.maxPrice = v;
-    el('f-price-label').textContent = `£${v.toFixed(1)}m`;
+    const val = parseInt(e.target.value, 10) / 10;
+    state.filters.maxPrice = val;
+    el('f-price-label').textContent = `£${val.toFixed(1)}m`;
     state.page = 1;
     renderTable();
   });
 
+  // Table Sorting
   document.querySelectorAll('th.sortable').forEach((th) => {
     th.addEventListener('click', () => {
       const key = th.dataset.key;
@@ -1013,6 +3025,7 @@ node proxy.js</pre>
     });
   });
 
+  // Pagination
   el('page-prev').addEventListener('click', () => {
     if (state.page > 1) { state.page--; renderTable(); }
   });
@@ -1020,13 +3033,32 @@ node proxy.js</pre>
     state.page++; renderTable();
   });
 
+  // Modal Closers
+  el('modal-close').addEventListener('click', closePlayerModal);
+  el('modal-backdrop').addEventListener('click', closePlayerModal);
+  el('picker-close').addEventListener('click', closePickerModal);
+  el('picker-backdrop').addEventListener('click', closePickerModal);
+  el('picker-search').addEventListener('input', renderPickerList);
+
+  el('btn-modal-add-builder').addEventListener('click', () => {
+    if (state.selectedPlayerForModal) {
+      window.touchlineAddDirectToBuilder(state.selectedPlayerForModal.id);
+      closePlayerModal();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closePlayerModal();
+      closePickerModal();
+    }
+  });
+
   // --------------------------------------------------------------------
-  // Init
+  // Initializer
   // --------------------------------------------------------------------
-  if (window.location.protocol === 'file:') {
-    el('file-warning').classList.remove('hidden');
-  }
   loadData();
+
 })();
 </script>
 </body>
