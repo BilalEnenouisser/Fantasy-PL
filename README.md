@@ -1,6 +1,6 @@
-# ⚽ Touchline Pro — FPL Multi-Strategy AI & Squad Doctor
+# ⚽ Touchline Pro — FPL Multi-Strategy AI, 5-GW Fixture Solver & Match Center
 
-A modern web dashboard and AI strategist for **Fantasy Premier League (FPL)**. It pulls live player statistics, gameweek fixtures, and difficulty ratings directly from the official FPL API to generate multi-strategy squad recommendations, custom squad building, and team diagnostics.
+A modern web dashboard and AI strategist for **Fantasy Premier League (FPL)**. It pulls live player statistics, gameweek fixtures, and difficulty ratings directly from the official FPL API to generate multi-strategy squad recommendations, custom squad building, fixture run optimizations, and match calendar tracking.
 
 ---
 
@@ -18,13 +18,14 @@ Fantasy-PL/
 │   ├── package.json           # Server dependencies
 │   └── node_modules/          # Installed dependencies
 │
-├── package.json               # Root scripts (npm start)
-└── README.md                  # Project documentation & run guide
+├── package.json               # Root helper scripts (npm start)
+├── HOW_TO_RUN.md              # Quick start run guide
+└── README.md                  # Project documentation
 ```
 
 ---
 
-## 🚀 How to Run in Terminal (1 Single Command)
+## 🚀 How to Run in Terminal (Single Command)
 
 ### Step 1: Start the Application
 
@@ -49,28 +50,28 @@ Click or visit:
 
 ---
 
-## ⚠️ Troubleshooting `EADDRINUSE: port 3001 already in use`
+## 🌟 Key Features & Views
 
-If you encounter:
-```text
-Error: listen EADDRINUSE: address already in use :::3001
-```
-This simply means **Node is already running** on port 3001 in another terminal tab or background window.
+### 1. 🎯 Next 5 GWs Squad Optimizer (`Tachkila 5 GWs`)
+- **Full Formation Control (`Badal Formation`)**: 1-click instant switching between **3-4-3**, **3-5-2**, **4-3-3**, **4-4-2**, **4-5-1**, **5-3-2**, **5-4-1**, and **5-2-3**! The tactical pitch and bench automatically reorganize and recalculate.
+- **Match Horizon Selection**: Choose between **Next 3**, **Next 5 (Recommended)**, or **Next 8** Gameweeks.
+- **Fixture Badges on Player Cards**: Every player on the pitch displays their upcoming 5 opponent badges with color-coded FDR ratings (`[SOU(H) 🟢] [EVE(A) 🟢] [IPS(H) 🟢] [WOL(A) 🟢] [LEI(H) 🟢]`).
+- **Premier League 20 Clubs Schedule Ease Ticker**: Ranks all 20 clubs from #1 easiest upcoming schedule (most green FDR) to #20 hardest schedule (most red FDR).
 
-**Fix:**
-1. Switch to the active terminal tab and press `Ctrl + C` to stop it, OR
-2. In PowerShell, terminate all running Node processes:
-   ```powershell
-   Stop-Process -Name node -Force
-   ```
-3. Then run `npm start` again.
+### 2. 📅 Premier League Match Center & Fixtures Calendar (`Kola Matchat`)
+- **All 380 Matches of the Season**: Browse upcoming fixtures and past results across all 38 Gameweeks.
+- **Interactive Gameweek Selector**: Fast-switch between GW 1 and GW 38 using arrows or dropdown.
+- **Filters**: Filter by club, match status (Upcoming, Finished, Live), or search by team name.
+- **Match Cards**: Display Home vs Away teams, live/final scores, FDR difficulty ratings (1 to 5), and kickoff date/time.
 
----
+### 3. ⚡ Multi-Strategy AI Engine (`7timalat`)
+- 4 tactical squad models: **In-Form Kings**, **Fixture Predictor**, **Balanced Hybrid**, and **Differential Gems**.
 
-## ✨ Features
+### 4. 🩺 Squad Doctor & Rate My Team
+- Analyzes fixture run difficulties, captaincy advice, injury flags, and calculates your squad grade (0 - 100).
 
-- 🧠 **Multi-Strategy AI Solvers:** Optimal squad builders for **Form-Driven**, **Fixture Difficulty (FDR)**, **Balanced**, and **Differential** plays within the £100.0m budget.
-- 🩺 **Squad Doctor & Rate My Team:** Deep team analysis, fixture run evaluation, clean sheet probabilities, captaincy picks, and warning flags.
-- 🏟️ **Big 6 Hub:** Dedicated analysis and set-piece/penalty taker tracking for Arsenal, Manchester City, Liverpool, Manchester United, Chelsea, and Tottenham.
-- 📋 **Interactive Squad Builder & Pitch:** Drag-and-drop / click-to-swap player selector with formation shifting and budget tracking.
-- 📊 **Complete Player Database:** Real-time searchable and sortable table with xG, xA, xGI, ICT Index, Form, and upcoming fixtures.
+### 5. 👑 Big 6 Giants Hub
+- Dedicated breakdown for Arsenal, Man City, Liverpool, Man United, Chelsea, and Tottenham, including penalty takers and upcoming 5 matches.
+
+### 6. 🛠️ Interactive Custom Squad Builder
+- Pitch builder with budget tracking, manual player picker drawer, captain/vice-captain selectors, and club limits.

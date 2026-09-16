@@ -184,10 +184,16 @@
       </div>
     </div>
 
-    <!-- Navigation Tab Buttons (5 TABS) -->
+    <!-- Navigation Tab Buttons (7 TABS) -->
     <div class="flex flex-wrap items-center gap-1 bg-surface border border-edge p-1 rounded-lg order-3 lg:order-2">
       <button id="nav-strategies" class="nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all bg-pitch/20 text-pitch border border-pitch/40" data-view="strategies">
         ⚡ Best Strategies (7timalat)
+      </button>
+      <button id="nav-fixturesquad" class="nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all text-mutedink hover:text-ink hover:bg-surface2" data-view="fixturesquad">
+        🎯 Next 5 GWs Squad (Tachkila 5 GWs)
+      </button>
+      <button id="nav-allmatches" class="nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all text-mutedink hover:text-ink hover:bg-surface2" data-view="allmatches">
+        📅 All Matches (Kola Matchat)
       </button>
       <button id="nav-ratemyteam" class="nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all text-mutedink hover:text-ink hover:bg-surface2" data-view="ratemyteam">
         🩺 Rate My Team (Ta9yim &amp; Transfers)
@@ -199,7 +205,7 @@
         🛠️ Custom Builder
       </button>
       <button id="nav-database" class="nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all text-mutedink hover:text-ink hover:bg-surface2" data-view="database">
-        📊 Database &amp; Fixtures
+        📊 Player Database
       </button>
     </div>
 
@@ -991,6 +997,250 @@
 
   </div>
 
+  <!-- ================================================================= -->
+  <!-- VIEW: NEXT 5 MATCHES FIXTURE RUN SQUAD OPTIMIZER (Tachkila 5 GWs) -->
+  <!-- ================================================================= -->
+  <div id="view-fixturesquad" class="hidden space-y-6 fade-in">
+
+    <!-- Header & Tactical Controls -->
+    <div class="glass-card rounded-2xl p-5 sm:p-6 border border-pitch/30 relative overflow-hidden">
+      <div class="absolute -right-16 -bottom-16 w-64 h-64 rounded-full bg-pitch/5 blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-pitch/15 text-pitch border border-pitch/30">
+              🔥 5-GW FIXTURE SWING ENGINE
+            </span>
+            <span class="text-xs text-mutedink">Custom Formations</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1.5">
+            Next 5 Gameweeks Optimal Squad (A7san Tachkila)
+          </h2>
+          <p class="text-xs sm:text-sm text-mutedink mt-1 max-w-2xl leading-relaxed">
+            Analyzes the upcoming 5-match calendar for all 20 Premier League clubs. Optimizes your £100m budget into players with the greenest fixture runs, highest clean-sheet odds, and top attacking returns. Select your favorite tactical formation below to re-arrange the squad instantly.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-fixturesquad-copy" class="px-4 py-2 rounded-xl bg-pitch text-[#042418] font-display font-bold text-xs hover:bg-emerald-300 transition-all shadow-lg hover:shadow-pitch/20 flex items-center gap-1.5">
+            <span>📋 Copy to Custom Builder</span>
+          </button>
+          <button id="btn-fixturesquad-recompute" class="px-3.5 py-2 rounded-xl bg-surface2 hover:bg-surface3 border border-edge text-xs font-semibold text-white transition-all flex items-center gap-1.5">
+            <span>⚡ Recompute</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Formation & Horizon Selector Toolbar -->
+      <div class="mt-6 pt-5 border-t border-edge/80 grid grid-cols-1 md:grid-cols-12 gap-4">
+        
+        <!-- Formation Switcher (User control for type Formation) -->
+        <div class="md:col-span-6 space-y-2">
+          <label class="text-xs font-semibold text-white flex items-center gap-1.5">
+            <span>🎯 Tactical Formation (Badal Type Formation):</span>
+            <span id="fixturesquad-active-formation-badge" class="font-mono text-pitch text-xs font-bold">3-4-3</span>
+          </label>
+          <div class="flex flex-wrap gap-1.5" id="fixturesquad-formation-pills">
+            <button class="fix-formation-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-pitch text-black border border-pitch shadow-sm" data-form="3-4-3">3-4-3</button>
+            <button class="fix-formation-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2" data-form="3-5-2">3-5-2</button>
+            <button class="fix-formation-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2" data-form="4-3-3">4-3-3</button>
+            <button class="fix-formation-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2" data-form="4-4-2">4-4-2</button>
+            <button class="fix-formation-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2" data-form="4-5-1">4-5-1</button>
+            <button class="fix-formation-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2" data-form="5-3-2">5-3-2</button>
+            <button class="fix-formation-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2" data-form="5-4-1">5-4-1</button>
+            <button class="fix-formation-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2" data-form="5-2-3">5-2-3</button>
+          </div>
+        </div>
+
+        <!-- Fixture Horizon (3, 5, 8 GWs) -->
+        <div class="md:col-span-3 space-y-2">
+          <label class="text-xs font-semibold text-white">📅 Match Horizon:</label>
+          <div class="flex gap-1.5" id="fixturesquad-horizon-pills">
+            <button class="fix-horizon-btn flex-1 py-1.5 rounded-lg text-xs font-mono font-medium transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2" data-horizon="3">Next 3</button>
+            <button class="fix-horizon-btn flex-1 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-sky/20 text-sky border border-sky/40" data-horizon="5">Next 5 (Rec)</button>
+            <button class="fix-horizon-btn flex-1 py-1.5 rounded-lg text-xs font-mono font-medium transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2" data-horizon="8">Next 8</button>
+          </div>
+        </div>
+
+        <!-- Strategy Model Bias -->
+        <div class="md:col-span-3 space-y-2">
+          <label class="text-xs font-semibold text-white">⚖️ Selection Bias:</label>
+          <select id="fixturesquad-model-select" class="w-full bg-[#090b10] border border-edge rounded-lg px-3 py-1.5 text-xs text-ink outline-none focus:border-pitch font-medium">
+            <option value="fixtures">Fixture Run Priority (Green FDR)</option>
+            <option value="balanced" selected>Balanced (Form + Easy Run)</option>
+            <option value="differential">Differential Green Gems (&lt;15% Own)</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Squad KPI Bar -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="glass-card rounded-xl p-4 border border-edge">
+        <p class="text-[11px] text-mutedink font-medium">Total Squad Spent</p>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="fixsquad-cost" class="font-display text-2xl font-bold text-pitch font-mono">£100.0m</span>
+          <span id="fixsquad-bank" class="text-xs text-mutedink font-mono font-semibold">Bank: £0.0m</span>
+        </div>
+        <p class="text-[10px] text-dimink mt-0.5">15/15 Players · Max 3/club</p>
+      </div>
+
+      <div class="glass-card rounded-xl p-4 border border-edge">
+        <p class="text-[11px] text-mutedink font-medium">Schedule Ease Rating</p>
+        <p id="fixsquad-fdr-avg" class="font-display text-2xl font-bold text-emerald font-mono mt-1">2.1 avg FDR</p>
+        <p id="fixsquad-fdr-desc" class="text-[10px] text-pitch mt-0.5 font-medium">🟢 Prime Green Run</p>
+      </div>
+
+      <div class="glass-card rounded-xl p-4 border border-edge">
+        <p class="text-[11px] text-mutedink font-medium">Top Recommended Captain</p>
+        <p id="fixsquad-captain" class="font-display text-lg font-bold text-amber truncate mt-1">—</p>
+        <p id="fixsquad-captain-sub" class="text-[10px] text-dimink mt-0.5">Best 5-match goal threat</p>
+      </div>
+
+      <div class="glass-card rounded-xl p-4 border border-edge">
+        <p class="text-[11px] text-mutedink font-medium">Starting XI Green Matchups</p>
+        <p id="fixsquad-green-count" class="font-display text-2xl font-bold text-sky font-mono mt-1">—</p>
+        <p class="text-[10px] text-dimink mt-0.5">FDR 1 & 2 fixtures across 5 GWs</p>
+      </div>
+    </div>
+
+    <!-- Football Pitch & Bench View -->
+    <div class="glass-card rounded-2xl border border-edge overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-edge flex items-center justify-between bg-[#0c0e15]">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-pitch"></span>
+          <h3 class="font-display font-bold text-sm text-white flex items-center gap-2">
+            <span>Optimal Starting XI</span>
+            <span id="fixsquad-pitch-formation" class="text-xs font-mono px-2 py-0.5 rounded bg-pitch/15 text-pitch border border-pitch/30 font-bold">3-4-3</span>
+          </h3>
+        </div>
+        <span class="text-xs text-mutedink hidden sm:inline">Badges show next 5 matchups with FDR color</span>
+      </div>
+
+      <!-- Pitch Area -->
+      <div class="pitch-field p-4 sm:p-8 min-h-[500px] flex flex-col justify-around gap-6">
+        <div id="fixsquad-pitch-rows" class="space-y-6"></div>
+      </div>
+
+      <!-- Bench Area -->
+      <div class="p-4 bg-[#090b10] border-t border-edge space-y-2">
+        <div class="flex items-center justify-between text-xs text-mutedink">
+          <span class="font-semibold text-white uppercase tracking-wider text-[11px]">Substitutes Bench (4 Players)</span>
+          <span class="font-mono text-[11px]">Auto-ordered by priority</span>
+        </div>
+        <div id="fixsquad-bench-row" class="flex items-center justify-center gap-3 sm:gap-6 flex-wrap py-2"></div>
+      </div>
+    </div>
+
+    <!-- 20 Premier League Clubs Fixture Ticker (Schedule Ease Ranking) -->
+    <div class="glass-card rounded-2xl border border-edge overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-edge bg-[#0c0e15] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+            <span>📅 Premier League Clubs Fixture Ticker (Tartib l-Fra9i)</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-surface2 text-mutedink border border-edge font-mono">20 Clubs</span>
+          </h3>
+          <p class="text-xs text-mutedink mt-0.5">Ranked from #1 Easiest upcoming 5-match run (most green) to #20 Hardest run (most red).</p>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] font-mono">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#22c55e]"></span> FDR 1-2 (Easy)</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#fbbf24]"></span> FDR 3 (Med)</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#ef4444]"></span> FDR 4-5 (Hard)</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="border-b border-edge bg-[#090b10] text-left text-mutedink font-medium">
+              <th class="px-4 py-3 whitespace-nowrap"># Rank</th>
+              <th class="px-4 py-3 whitespace-nowrap">Club</th>
+              <th class="px-4 py-3 whitespace-nowrap text-center">Next 5 Upcoming Matches (FDR)</th>
+              <th class="px-4 py-3 whitespace-nowrap text-right">Avg FDR Difficulty</th>
+              <th class="px-4 py-3 whitespace-nowrap text-center">Schedule Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="fixsquad-ticker-body" class="divide-y divide-edge/60"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- VIEW: ALL MATCHES & FIXTURES CALENDAR EXPLORER (Kola Matchat) -->
+  <!-- ================================================================= -->
+  <div id="view-allmatches" class="hidden space-y-6 fade-in">
+
+    <!-- Match Center Header -->
+    <div class="glass-card rounded-2xl p-5 sm:p-6 border border-edge space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-sky/15 text-sky border border-sky/30">
+              ⚽ OFFICIAL FIXTURES CALENDAR
+            </span>
+            <span class="text-xs text-mutedink">All 380 Matches</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1.5">
+            Premier League Match Center &amp; Calendar (Kola Matchat)
+          </h2>
+          <p class="text-xs sm:text-sm text-mutedink mt-0.5">
+            Browse match fixtures across all 38 Gameweeks, filter by your favorite clubs, check kickoff dates/times, live scores, and Fixture Difficulty Ratings (FDR).
+          </p>
+        </div>
+
+        <!-- GW Quick Navigator -->
+        <div class="flex items-center gap-1.5 bg-[#090b10] border border-edge rounded-xl p-1.5 shrink-0">
+          <button id="btn-match-prev-gw" class="p-2 rounded-lg bg-surface hover:bg-surface2 text-mutedink hover:text-white transition-colors">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <select id="match-gw-select" class="bg-surface2 border border-edge rounded-lg px-3 py-1.5 text-xs font-display font-bold text-white outline-none focus:border-pitch">
+            <!-- 1 to 38 GW options dynamically populated -->
+          </select>
+          <button id="btn-match-next-gw" class="p-2 rounded-lg bg-surface hover:bg-surface2 text-mutedink hover:text-white transition-colors">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-edge">
+        <div>
+          <label class="text-[11px] text-mutedink block mb-1 font-medium">Filter by Club:</label>
+          <select id="match-filter-team" class="w-full bg-[#090b10] border border-edge rounded-lg px-3 py-2 text-xs text-ink outline-none focus:border-pitch">
+            <option value="all">All 20 Premier League Clubs</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] text-mutedink block mb-1 font-medium">Match Status:</label>
+          <select id="match-filter-status" class="w-full bg-[#090b10] border border-edge rounded-lg px-3 py-2 text-xs text-ink outline-none focus:border-pitch">
+            <option value="all">All Matches in GW</option>
+            <option value="upcoming">Upcoming Only</option>
+            <option value="finished">Finished / Results Only</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] text-mutedink block mb-1 font-medium">Search Club:</label>
+          <input id="match-search" type="text" placeholder="Search team name…"
+            class="w-full bg-[#090b10] border border-edge rounded-lg px-3 py-2 text-xs text-ink outline-none focus:border-pitch">
+        </div>
+      </div>
+    </div>
+
+    <!-- Match Cards Grid -->
+    <div id="matches-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Injected Match Cards -->
+    </div>
+
+    <div id="matches-empty" class="hidden glass-card rounded-xl p-12 text-center text-mutedink text-xs border border-edge">
+      No matches found for the selected Gameweek and filters.
+    </div>
+
+  </div>
+
 </main>
 
 <!-- ================================================================= -->
@@ -1182,7 +1432,7 @@
   // Configuration & Constants
   // --------------------------------------------------------------------
   const TARGET_URL = 'https://fantasy.premierleague.com/api/bootstrap-static/';
-  const FIXTURES_URL = 'https://fantasy.premierleague.com/api/fixtures/?future=1';
+  const FIXTURES_URL = 'https://fantasy.premierleague.com/api/fixtures/';
 
   const PROXY_LIST = [
     { name: 'Local Proxy', build: (u) => `http://localhost:3001/proxy?url=${encodeURIComponent(u)}` },
@@ -1237,13 +1487,24 @@
     events: [],
     currentGw: 1,
     fixtureMap: {},
-    teamUpcomingFixtures: {}, // teamId -> array of next 5 fixtures
+    teamUpcomingFixtures: {}, // teamId -> array of upcoming fixtures
     rawFixtures: [],
+    allFixtures: [],
     customProxyPrefix: null,
     budget: 100.0,
     activeView: 'strategies',
     activeStrategy: 'form',
     strategies: {},
+    // Next 5 Matches Squad Optimizer State
+    fixtureSquadFormation: '3-4-3',
+    fixtureSquadHorizon: 5,
+    fixtureSquadModel: 'balanced',
+    fixtureSquad: null,
+    // Match Center State
+    matchCenterGw: 1,
+    matchCenterTeam: 'all',
+    matchCenterStatus: 'all',
+    matchCenterSearch: '',
     customSquad: {
       players: [],
       formation: '4-4-2',
@@ -1374,14 +1635,18 @@
     try {
       const { data } = await fetchViaProxies(FIXTURES_URL, (d) => Array.isArray(d));
       state.rawFixtures = data;
+      state.allFixtures = data;
       processFixtures(data);
       computeAllStrategies();
       renderFixturesGrid();
+      renderNext5GwSquad();
+      renderAllMatchesCenter();
       renderRateMyTeam();
       renderBig6Hub();
     } catch (err) {
       console.warn('Fixtures load warning:', err.message);
       computeAllStrategies();
+      renderNext5GwSquad();
       renderRateMyTeam();
       renderBig6Hub();
     }
@@ -1473,19 +1738,15 @@
   }
 
   function processFixtures(fixtures) {
+    state.allFixtures = fixtures || [];
     const upcoming = (fixtures || [])
       .filter((f) => !f.finished && f.event)
       .sort((a, b) => (a.event - b.event) || (new Date(a.kickoff_time) - new Date(b.kickoff_time)));
     
-    if (!upcoming.length) return;
-
-    const nextEvent = upcoming[0].event;
-    const nextRound = upcoming.filter((f) => f.event === nextEvent);
-
     const fixtureMap = {};
     const teamUpcomingFixtures = {};
 
-    // Group upcoming 5 fixtures per team
+    // Group upcoming 10 fixtures per team
     upcoming.forEach((f) => {
       const homeTeam = state.teamsById[f.team_h];
       const awayTeam = state.teamsById[f.team_a];
@@ -1493,7 +1754,7 @@
       if (!teamUpcomingFixtures[f.team_h]) teamUpcomingFixtures[f.team_h] = [];
       if (!teamUpcomingFixtures[f.team_a]) teamUpcomingFixtures[f.team_a] = [];
 
-      if (teamUpcomingFixtures[f.team_h].length < 5) {
+      if (teamUpcomingFixtures[f.team_h].length < 10) {
         teamUpcomingFixtures[f.team_h].push({
           opponentShort: awayTeam ? awayTeam.short_name : '???',
           isHome: true,
@@ -1501,7 +1762,7 @@
           event: f.event,
         });
       }
-      if (teamUpcomingFixtures[f.team_a].length < 5) {
+      if (teamUpcomingFixtures[f.team_a].length < 10) {
         teamUpcomingFixtures[f.team_a].push({
           opponentShort: homeTeam ? homeTeam.short_name : '???',
           isHome: false,
@@ -1512,33 +1773,39 @@
     });
     state.teamUpcomingFixtures = teamUpcomingFixtures;
 
-    nextRound.forEach((f) => {
-      const homeTeam = state.teamsById[f.team_h];
-      const awayTeam = state.teamsById[f.team_a];
-      
-      const homeDiff = f.team_h_difficulty || 3;
-      const awayDiff = f.team_a_difficulty || 3;
+    if (upcoming.length) {
+      const nextEvent = upcoming[0].event;
+      state.matchCenterGw = nextEvent;
+      const nextRound = upcoming.filter((f) => f.event === nextEvent);
 
-      fixtureMap[f.team_h] = {
-        opponentId: f.team_a,
-        opponentShort: awayTeam ? awayTeam.short_name : '???',
-        opponentName: awayTeam ? awayTeam.name : 'Opponent',
-        isHome: true,
-        difficulty: homeDiff,
-        kickoff: f.kickoff_time,
-        event: f.event,
-      };
+      nextRound.forEach((f) => {
+        const homeTeam = state.teamsById[f.team_h];
+        const awayTeam = state.teamsById[f.team_a];
+        
+        const homeDiff = f.team_h_difficulty || 3;
+        const awayDiff = f.team_a_difficulty || 3;
 
-      fixtureMap[f.team_a] = {
-        opponentId: f.team_h,
-        opponentShort: homeTeam ? homeTeam.short_name : '???',
-        opponentName: homeTeam ? homeTeam.name : 'Opponent',
-        isHome: false,
-        difficulty: awayDiff,
-        kickoff: f.kickoff_time,
-        event: f.event,
-      };
-    });
+        fixtureMap[f.team_h] = {
+          opponentId: f.team_a,
+          opponentShort: awayTeam ? awayTeam.short_name : '???',
+          opponentName: awayTeam ? awayTeam.name : 'Opponent',
+          isHome: true,
+          difficulty: homeDiff,
+          kickoff: f.kickoff_time,
+          event: f.event,
+        };
+
+        fixtureMap[f.team_a] = {
+          opponentId: f.team_h,
+          opponentShort: homeTeam ? homeTeam.short_name : '???',
+          opponentName: homeTeam ? homeTeam.name : 'Opponent',
+          isHome: false,
+          difficulty: awayDiff,
+          kickoff: f.kickoff_time,
+          event: f.event,
+        };
+      });
+    }
 
     state.fixtureMap = fixtureMap;
 
@@ -1546,6 +1813,8 @@
     state.players.forEach((p) => {
       p.nextFixture = fixtureMap[p.team] || null;
     });
+
+    populateMatchCenterFilters();
   }
 
   // --------------------------------------------------------------------
@@ -1769,6 +2038,8 @@
       state.strategies[key] = solveSquadForStrategy(key, state.budget);
     });
 
+    computeNext5GwSquad();
+
     if (!state.customSquad.players.length && state.strategies.balanced) {
       loadStrategyIntoCustomBuilder('balanced');
     }
@@ -1778,9 +2049,514 @@
     }
 
     renderActiveStrategy();
+    renderNext5GwSquad();
+    renderAllMatchesCenter();
     renderCustomBuilder();
     renderRateMyTeam();
     renderBig6Hub();
+  }
+
+  // --------------------------------------------------------------------
+  // NEXT 5 GAMEWEEKS FIXTURE RUN SQUAD OPTIMIZER
+  // --------------------------------------------------------------------
+  function calculate5GwFixtureScore(p, horizon = 5, model = 'balanced') {
+    if (p.status === 'i' || p.status === 's' || p.status === 'u') return -100;
+    if (p.status === 'd' && p.chance_of_playing !== null && p.chance_of_playing < 50) return -50;
+
+    const fixtures = (state.teamUpcomingFixtures[p.team] || []).slice(0, horizon);
+    if (!fixtures.length) return calculatePlayerStrategyScore(p, 'balanced');
+
+    let totalDifficultyWeight = 0;
+    let greenMatchCount = 0;
+    let homeMatchCount = 0;
+
+    fixtures.forEach((f) => {
+      const fdr = f.difficulty || 3;
+      const isHome = f.isHome;
+      if (isHome) homeMatchCount++;
+      if (fdr <= 2) greenMatchCount++;
+
+      let scale = 1.0;
+      if (p.element_type <= 2) {
+        scale = { 1: 1.55, 2: 1.35, 3: 1.0, 4: 0.68, 5: 0.45 }[fdr] || 1.0;
+      } else {
+        scale = { 1: 1.35, 2: 1.22, 3: 1.0, 4: 0.88, 5: 0.78 }[fdr] || 1.0;
+        if (p.goals_scored >= 5 || p.threat > 60 || p.xGI > 3.0) {
+          scale = Math.max(scale, 0.92);
+        }
+      }
+      if (isHome) scale *= 1.08;
+      totalDifficultyWeight += scale;
+    });
+
+    const avgMultiplier = totalDifficultyWeight / fixtures.length;
+    const formBase = (p.form * 1.6) + (p.ppg * 1.1) + (p.xGI * 0.9) + (p.ict_index * 0.07);
+
+    let finalScore = formBase * avgMultiplier;
+
+    if (model === 'fixtures') {
+      finalScore = (formBase * 0.6 + p.ppg * 1.5) * (avgMultiplier * 1.35);
+    } else if (model === 'differential') {
+      const ownershipMultiplier = p.selected_by < 12 ? 1.4 : p.selected_by < 25 ? 1.15 : 0.85;
+      finalScore = finalScore * ownershipMultiplier;
+    }
+
+    return Math.max(0.1, finalScore);
+  }
+
+  function solveNext5GwSquad(formation = '3-4-3', horizon = 5, maxBudget = 100.0, model = 'balanced') {
+    const scoredPlayers = state.players.map((p) => ({
+      player: p,
+      score: calculate5GwFixtureScore(p, horizon, model),
+      efficiency: calculate5GwFixtureScore(p, horizon, model) / Math.max(4.0, p.price),
+    })).filter((item) => item.score > 0);
+
+    const pools = {
+      1: scoredPlayers.filter((x) => x.player.element_type === 1).sort((a, b) => b.score - a.score),
+      2: scoredPlayers.filter((x) => x.player.element_type === 2).sort((a, b) => b.score - a.score),
+      3: scoredPlayers.filter((x) => x.player.element_type === 3).sort((a, b) => b.score - a.score),
+      4: scoredPlayers.filter((x) => x.player.element_type === 4).sort((a, b) => b.score - a.score),
+    };
+
+    let squad = [];
+    const teamCounts = {};
+    function canAdd(p) {
+      return (teamCounts[p.team] || 0) < 3;
+    }
+
+    // 15 players draft
+    [1, 2, 3, 4].forEach((posId) => {
+      const need = POSITION_META[posId].squadNeed;
+      let added = 0;
+      for (const item of pools[posId]) {
+        if (added >= need) break;
+        if (!canAdd(item.player)) continue;
+        squad.push(item);
+        teamCounts[item.player.team] = (teamCounts[item.player.team] || 0) + 1;
+        added++;
+      }
+    });
+
+    let currentCost = squad.reduce((sum, item) => sum + item.player.price, 0);
+
+    // Downgrade solver
+    let guard = 0;
+    while (currentCost > maxBudget && guard < 400) {
+      guard++;
+      let bestSwap = null;
+      let minDropRatio = Infinity;
+
+      for (const cur of squad) {
+        const pos = cur.player.element_type;
+        const availableCheaper = pools[pos].filter((cand) =>
+          cand.player.price < cur.player.price &&
+          !squad.find((s) => s.player.id === cand.player.id) &&
+          ((teamCounts[cand.player.team] || 0) < 3 || cand.player.team === cur.player.team)
+        );
+
+        for (const cand of availableCheaper) {
+          const moneySaved = cur.player.price - cand.player.price;
+          const scoreLost = Math.max(0, cur.score - cand.score);
+          const ratio = scoreLost / moneySaved;
+          if (ratio < minDropRatio) {
+            minDropRatio = ratio;
+            bestSwap = { out: cur, in: cand };
+          }
+        }
+      }
+
+      if (!bestSwap) break;
+      squad = squad.filter((s) => s.player.id !== bestSwap.out.player.id);
+      squad.push(bestSwap.in);
+      teamCounts[bestSwap.out.player.team]--;
+      teamCounts[bestSwap.in.player.team] = (teamCounts[bestSwap.in.player.team] || 0) + 1;
+      currentCost = currentCost - bestSwap.out.player.price + bestSwap.in.player.price;
+    }
+
+    // Upgrade solver with spare cash
+    let upgradeGuard = 0;
+    while (upgradeGuard < 150) {
+      upgradeGuard++;
+      const spareMoney = maxBudget - currentCost;
+      if (spareMoney < 0.2) break;
+
+      let bestUpgrade = null;
+      let maxScoreGain = 0;
+
+      for (const cur of squad) {
+        const pos = cur.player.element_type;
+        const availableBetter = pools[pos].filter((cand) =>
+          cand.player.price > cur.player.price &&
+          (cand.player.price - cur.player.price) <= (spareMoney + 0.001) &&
+          cand.score > cur.score &&
+          !squad.find((s) => s.player.id === cand.player.id) &&
+          ((teamCounts[cand.player.team] || 0) < 3 || cand.player.team === cur.player.team)
+        );
+
+        for (const cand of availableBetter) {
+          const gain = cand.score - cur.score;
+          if (gain > maxScoreGain) {
+            maxScoreGain = gain;
+            bestUpgrade = { out: cur, in: cand };
+          }
+        }
+      }
+
+      if (!bestUpgrade) break;
+      squad = squad.filter((s) => s.player.id !== bestUpgrade.out.player.id);
+      squad.push(bestUpgrade.in);
+      teamCounts[bestUpgrade.out.player.team]--;
+      teamCounts[bestUpgrade.in.player.team] = (teamCounts[bestUpgrade.in.player.team] || 0) + 1;
+      currentCost = currentCost - bestUpgrade.out.player.price + bestUpgrade.in.player.price;
+    }
+
+    const finalPlayers = squad.map((s) => s.player);
+    const [reqDef, reqMid, reqFwd] = (formation || '3-4-3').split('-').map(Number);
+    const byPos = (id) => finalPlayers
+      .filter((p) => p.element_type === id)
+      .sort((a, b) => calculate5GwFixtureScore(b, horizon, model) - calculate5GwFixtureScore(a, horizon, model));
+
+    const gks = byPos(1);
+    const defs = byPos(2);
+    const mids = byPos(3);
+    const fwds = byPos(4);
+
+    const starters = [
+      gks[0],
+      ...defs.slice(0, reqDef),
+      ...mids.slice(0, reqMid),
+      ...fwds.slice(0, reqFwd),
+    ].filter(Boolean);
+
+    const starterIds = new Set(starters.map((p) => p.id));
+    const bench = finalPlayers.filter((p) => !starterIds.has(p.id));
+    bench.sort((a, b) => (a.element_type === 1 ? -1 : 0) - (b.element_type === 1 ? -1 : 0) || calculate5GwFixtureScore(b, horizon, model) - calculate5GwFixtureScore(a, horizon, model));
+
+    const sortedStarters = starters.slice().sort((a, b) => calculate5GwFixtureScore(b, horizon, model) - calculate5GwFixtureScore(a, horizon, model));
+    const captain = sortedStarters[0] || starters[0];
+    const viceCaptain = sortedStarters[1] || starters[1] || captain;
+
+    return {
+      formation,
+      horizon,
+      model,
+      players: finalPlayers,
+      starters,
+      bench,
+      captain,
+      viceCaptain,
+      totalCost: currentCost,
+    };
+  }
+
+  function computeNext5GwSquad() {
+    if (!state.players.length) return;
+    state.fixtureSquad = solveNext5GwSquad(
+      state.fixtureSquadFormation || '3-4-3',
+      state.fixtureSquadHorizon || 5,
+      state.budget || 100.0,
+      state.fixtureSquadModel || 'balanced'
+    );
+  }
+
+  function renderNext5GwSquad() {
+    if (!state.fixtureSquad) computeNext5GwSquad();
+    const sq = state.fixtureSquad;
+    if (!sq) return;
+
+    // Update Formation Pills
+    document.querySelectorAll('.fix-formation-btn').forEach((btn) => {
+      const f = btn.dataset.form;
+      if (f === sq.formation) {
+        btn.className = 'fix-formation-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-pitch text-black border border-pitch shadow-sm';
+      } else {
+        btn.className = 'fix-formation-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2';
+      }
+    });
+
+    // Update Horizon Pills
+    document.querySelectorAll('.fix-horizon-btn').forEach((btn) => {
+      const h = parseInt(btn.dataset.horizon, 10);
+      if (h === sq.horizon) {
+        btn.className = 'fix-horizon-btn flex-1 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-sky/20 text-sky border border-sky/40';
+      } else {
+        btn.className = 'fix-horizon-btn flex-1 py-1.5 rounded-lg text-xs font-mono font-medium transition-all bg-surface border border-edge text-mutedink hover:text-white hover:bg-surface2';
+      }
+    });
+
+    el('fixturesquad-active-formation-badge').textContent = sq.formation;
+    el('fixsquad-pitch-formation').textContent = sq.formation;
+
+    // KPI Stats
+    el('fixsquad-cost').textContent = `£${sq.totalCost.toFixed(1)}m`;
+    const bankRem = state.budget - sq.totalCost;
+    el('fixsquad-bank').textContent = `Bank: £${bankRem.toFixed(1)}m`;
+    el('fixsquad-bank').className = `text-xs font-mono font-semibold ${bankRem < 0 ? 'text-rose' : 'text-pitch'}`;
+
+    let totalStartersFdr = 0;
+    let totalStartersMatches = 0;
+    let totalGreenCount = 0;
+
+    sq.starters.forEach((p) => {
+      const fixtures = (state.teamUpcomingFixtures[p.team] || []).slice(0, sq.horizon);
+      fixtures.forEach((f) => {
+        totalStartersFdr += (f.difficulty || 3);
+        totalStartersMatches++;
+        if ((f.difficulty || 3) <= 2) totalGreenCount++;
+      });
+    });
+
+    const avgFdr = totalStartersMatches ? (totalStartersFdr / totalStartersMatches) : 2.5;
+    el('fixsquad-fdr-avg').textContent = `${avgFdr.toFixed(2)} avg FDR`;
+
+    if (avgFdr <= 2.3) {
+      el('fixsquad-fdr-desc').textContent = '🟢 Prime Green Schedule';
+      el('fixsquad-fdr-desc').className = 'text-[10px] text-pitch mt-0.5 font-medium';
+    } else if (avgFdr <= 2.8) {
+      el('fixsquad-fdr-desc').textContent = '🟡 Balanced Schedule';
+      el('fixsquad-fdr-desc').className = 'text-[10px] text-amber mt-0.5 font-medium';
+    } else {
+      el('fixsquad-fdr-desc').textContent = '🔴 Tough Matchup Run';
+      el('fixsquad-fdr-desc').className = 'text-[10px] text-rose mt-0.5 font-medium';
+    }
+
+    el('fixsquad-green-count').textContent = `${totalGreenCount} / ${totalStartersMatches}`;
+    el('fixsquad-captain').textContent = sq.captain ? `${sq.captain.web_name} (C)` : '—';
+
+    // Render Football Pitch Rows
+    const [reqDef, reqMid, reqFwd] = sq.formation.split('-').map(Number);
+    const byPos = { 1: [], 2: [], 3: [], 4: [] };
+    sq.starters.forEach((p) => {
+      if (p && byPos[p.element_type]) byPos[p.element_type].push(p);
+    });
+
+    const order = [4, 3, 2, 1];
+    const pitchContainer = el('fixsquad-pitch-rows');
+    pitchContainer.innerHTML = order.map((posId) => {
+      const rowPlayers = byPos[posId] || [];
+      const cards = rowPlayers.map((p) => createFixturePlayerCard(p, sq.captain?.id, sq.viceCaptain?.id, sq.horizon)).join('');
+      return `<div class="flex justify-center items-center gap-3 sm:gap-6 flex-wrap">${cards}</div>`;
+    }).join('');
+
+    // Render Bench
+    const benchContainer = el('fixsquad-bench-row');
+    benchContainer.innerHTML = sq.bench.map((p, idx) => {
+      return createFixturePlayerCard(p, sq.captain?.id, sq.viceCaptain?.id, sq.horizon, true, idx);
+    }).join('');
+
+    // Render 20-Team Schedule Ease Ticker
+    renderFixtureEaseTicker();
+  }
+
+  function createFixturePlayerCard(p, captainId, viceCaptainId, horizon = 5, isBench = false, benchIdx = 0) {
+    if (!p) return '';
+    const isC = captainId === p.id;
+    const isVC = viceCaptainId === p.id;
+
+    const upcoming = (state.teamUpcomingFixtures[p.team] || []).slice(0, horizon);
+    const fixturePills = upcoming.map((f) => {
+      const diff = f.difficulty || 3;
+      const color = DIFFICULTY_COLORS[diff] || '#fbbf24';
+      return `
+        <span class="inline-flex items-center justify-center px-1 py-0.5 rounded text-[8px] font-mono font-bold leading-none shadow-sm"
+              style="background:${color}22; color:${color}; border:1px solid ${color}55"
+              title="GW${f.event}: ${f.isHome ? 'vs' : '@'} ${f.opponentShort} (FDR ${diff})">
+          ${f.opponentShort}(${f.isHome ? 'H' : 'A'})
+        </span>`;
+    }).join('');
+
+    return `
+      <div class="player-slot-card relative flex flex-col items-center text-center w-[78px] sm:w-[94px] cursor-pointer select-none group" onclick="window.touchlineOpenPlayerModal(${p.id})">
+        <div class="relative">
+          <div class="jersey-cutout w-10 h-10 sm:w-12 sm:h-12 shadow-xl border border-white/20 flex items-center justify-center font-mono font-bold text-[11px] text-black" style="background:${p.pos_color}">
+            ${p.pos_short}
+          </div>
+          ${isC ? '<span class="absolute -top-1 -right-1 bg-amber text-black font-black font-mono text-[9px] px-1.5 rounded-full border border-black shadow">C</span>' : ''}
+          ${isVC ? '<span class="absolute -top-1 -right-1 bg-sky text-black font-black font-mono text-[9px] px-1.5 rounded-full border border-black shadow">V</span>' : ''}
+          ${isBench ? `<span class="absolute -bottom-1 -left-1 bg-surface2 text-mutedink font-mono text-[8px] px-1 rounded border border-edge">B${benchIdx + 1}</span>` : ''}
+        </div>
+
+        <div class="mt-1 w-full bg-[#07090e]/95 backdrop-blur px-1 py-1 rounded-lg border border-white/15 shadow-md">
+          <p class="text-[10px] sm:text-[11px] font-bold text-white truncate leading-tight">${p.web_name}</p>
+          <div class="flex items-center justify-between text-[9px] font-mono text-white/70 px-0.5 mt-0.5">
+            <span class="text-pitch font-semibold">£${p.price.toFixed(1)}m</span>
+            <span class="text-mutedink">${p.team_short}</span>
+          </div>
+          <div class="flex items-center justify-center gap-0.5 flex-wrap mt-1 pt-1 border-t border-white/10">
+            ${fixturePills}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderFixtureEaseTicker() {
+    const tickerTbody = el('fixsquad-ticker-body');
+    if (!tickerTbody || !state.teamsById) return;
+
+    const clubTickers = Object.values(state.teamsById).map((team) => {
+      const upcoming = (state.teamUpcomingFixtures[team.id] || []).slice(0, 5);
+      const avgFdr = upcoming.length ? (upcoming.reduce((sum, f) => sum + (f.difficulty || 3), 0) / upcoming.length) : 3.0;
+      const greenCount = upcoming.filter((f) => f.difficulty <= 2).length;
+      const hardCount = upcoming.filter((f) => f.difficulty >= 4).length;
+      return { team, upcoming, avgFdr, greenCount, hardCount };
+    }).sort((a, b) => a.avgFdr - b.avgFdr || b.greenCount - a.greenCount);
+
+    tickerTbody.innerHTML = clubTickers.map((c, index) => {
+      const pills = c.upcoming.map((f) => {
+        const color = DIFFICULTY_COLORS[f.difficulty] || '#fbbf24';
+        return `
+          <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold"
+                style="background:${color}22; color:${color}; border:1px solid ${color}66"
+                title="GW${f.event}: ${f.isHome ? 'Home' : 'Away'} vs ${f.opponentShort}">
+            ${f.opponentShort} (${f.isHome ? 'H' : 'A'})
+          </span>`;
+      }).join(' ');
+
+      let verdictBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-pitch/15 text-pitch border border-pitch/30">🟢 Prime Green</span>';
+      if (c.avgFdr > 3.2) {
+        verdictBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose/15 text-rose border border-rose/30">🔴 Tough Run</span>';
+      } else if (c.avgFdr >= 2.6) {
+        verdictBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber/15 text-amber border border-amber/30">🟡 Balanced</span>';
+      }
+
+      return `
+        <tr class="hover:bg-surface2/60 transition-colors">
+          <td class="px-4 py-3 font-mono font-bold text-mutedink">#${index + 1}</td>
+          <td class="px-4 py-3">
+            <span class="font-bold text-white">${c.team.name}</span>
+            <span class="text-xs text-mutedink font-mono ml-1.5">(${c.team.short_name})</span>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+              ${pills}
+            </div>
+          </td>
+          <td class="px-4 py-3 text-right font-mono font-bold text-ink">
+            ${c.avgFdr.toFixed(2)}
+          </td>
+          <td class="px-4 py-3 text-center">
+            ${verdictBadge}
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  // --------------------------------------------------------------------
+  // MATCH CENTER & COMPLETE FIXTURES CALENDAR EXPLORER (GW 1 - 38)
+  // --------------------------------------------------------------------
+  function populateMatchCenterFilters() {
+    const gwSelect = el('match-gw-select');
+    if (gwSelect) {
+      gwSelect.innerHTML = Array.from({ length: 38 }, (_, i) => i + 1).map((gw) => {
+        const isCurrent = gw === state.currentGw;
+        return `<option value="${gw}" ${gw === (state.matchCenterGw || state.currentGw) ? 'selected' : ''}>Gameweek ${gw} ${isCurrent ? '(Current)' : ''}</option>`;
+      }).join('');
+    }
+
+    const teamFilter = el('match-filter-team');
+    if (teamFilter && state.teamsById) {
+      const sorted = Object.values(state.teamsById).sort((a, b) => a.name.localeCompare(b.name));
+      teamFilter.innerHTML = '<option value="all">All 20 Premier League Clubs</option>' +
+        sorted.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+    }
+  }
+
+  function renderAllMatchesCenter() {
+    const gw = parseInt(state.matchCenterGw || state.currentGw || 1, 10);
+    const container = el('matches-grid-container');
+    const emptyEl = el('matches-empty');
+    if (!container) return;
+
+    let list = (state.allFixtures || state.rawFixtures || []).filter((f) => f.event === gw);
+
+    if (state.matchCenterTeam && state.matchCenterTeam !== 'all') {
+      const tid = parseInt(state.matchCenterTeam, 10);
+      list = list.filter((f) => f.team_h === tid || f.team_a === tid);
+    }
+
+    if (state.matchCenterStatus === 'upcoming') {
+      list = list.filter((f) => !f.finished);
+    } else if (state.matchCenterStatus === 'finished') {
+      list = list.filter((f) => f.finished);
+    }
+
+    if (state.matchCenterSearch) {
+      const query = state.matchCenterSearch.toLowerCase();
+      list = list.filter((f) => {
+        const h = state.teamsById[f.team_h]?.name.toLowerCase() || '';
+        const a = state.teamsById[f.team_a]?.name.toLowerCase() || '';
+        return h.includes(query) || a.includes(query);
+      });
+    }
+
+    if (!list.length) {
+      container.innerHTML = '';
+      emptyEl.classList.remove('hidden');
+      return;
+    }
+
+    emptyEl.classList.add('hidden');
+    container.innerHTML = list.map((f) => {
+      const homeTeam = state.teamsById[f.team_h];
+      const awayTeam = state.teamsById[f.team_a];
+      const homeName = homeTeam ? homeTeam.name : 'Home';
+      const awayName = awayTeam ? awayTeam.name : 'Away';
+      const homeShort = homeTeam ? homeTeam.short_name : 'H';
+      const awayShort = awayTeam ? awayTeam.short_name : 'A';
+
+      const hDiff = f.team_h_difficulty || 3;
+      const aDiff = f.team_a_difficulty || 3;
+
+      const dateStr = f.kickoff_time
+        ? new Date(f.kickoff_time).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : 'Kickoff TBC';
+
+      let statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-surface2 text-mutedink border border-edge">Upcoming</span>`;
+      let scoreDisplay = `<span class="text-xs font-mono font-bold text-mutedink px-2 py-1 rounded bg-[#090b10] border border-edge">VS</span>`;
+
+      if (f.finished) {
+        statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald/20 text-emerald border border-emerald/40 font-semibold">Full Time</span>`;
+        scoreDisplay = `<span class="font-display text-lg font-black text-white px-3 py-1 rounded bg-[#090b10] border border-edge">${f.team_h_score ?? 0} - ${f.team_a_score ?? 0}</span>`;
+      } else if (f.started) {
+        statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-rose/20 text-rose border border-rose/40 font-semibold pulse-glow">LIVE ${f.minutes}'</span>`;
+        scoreDisplay = `<span class="font-display text-lg font-black text-amber px-3 py-1 rounded bg-[#090b10] border border-amber/40">${f.team_h_score ?? 0} - ${f.team_a_score ?? 0}</span>`;
+      }
+
+      return `
+        <div class="glass-card rounded-2xl p-4 border border-edge space-y-3.5 hover:border-pitch/40 transition-all">
+          <div class="flex items-center justify-between text-xs text-mutedink pb-2 border-b border-edge/60 font-mono">
+            <span>Gameweek ${f.event}</span>
+            <span>${statusBadge}</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex-1 text-left">
+              <p class="font-display font-bold text-sm text-white">${homeName}</p>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="w-2 h-2 rounded-full" style="background:${DIFFICULTY_COLORS[hDiff]}"></span>
+                <span class="text-[10px] font-mono text-mutedink">FDR: ${hDiff} (Home)</span>
+              </div>
+            </div>
+
+            <div class="shrink-0 text-center">
+              ${scoreDisplay}
+            </div>
+
+            <div class="flex-1 text-right">
+              <p class="font-display font-bold text-sm text-white">${awayName}</p>
+              <div class="flex items-center justify-end gap-1.5 mt-1">
+                <span class="text-[10px] font-mono text-mutedink">FDR: ${aDiff} (Away)</span>
+                <span class="w-2 h-2 rounded-full" style="background:${DIFFICULTY_COLORS[aDiff]}"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-dimink pt-2 border-t border-edge/60">
+            <span>⏰ ${dateStr}</span>
+            <span class="font-mono text-[10px]">${homeShort} vs ${awayShort}</span>
+          </div>
+        </div>`;
+    }).join('');
   }
 
   // --------------------------------------------------------------------
@@ -2510,6 +3286,8 @@
     teamSelect.innerHTML = '<option value="all">All Clubs</option>' +
       sorted.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
 
+    populateMatchCenterFilters();
+
     const maxPrice = Math.max(...state.players.map((p) => p.price), 15.0);
     const slider = el('f-price');
     slider.max = Math.ceil(maxPrice * 10);
@@ -2875,7 +3653,7 @@
   // EVENT LISTENERS
   // --------------------------------------------------------------------
 
-  // Tab View Navigation (5 Tabs)
+  // Tab View Navigation (7 Tabs)
   document.querySelectorAll('.nav-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
       const view = tab.dataset.view;
@@ -2887,17 +3665,123 @@
       tab.className = 'nav-tab px-3 py-1.5 rounded-md text-xs font-medium transition-all bg-pitch/20 text-pitch border border-pitch/40';
 
       el('view-strategies').classList.toggle('hidden', view !== 'strategies');
+      el('view-fixturesquad').classList.toggle('hidden', view !== 'fixturesquad');
+      el('view-allmatches').classList.toggle('hidden', view !== 'allmatches');
       el('view-ratemyteam').classList.toggle('hidden', view !== 'ratemyteam');
       el('view-big6').classList.toggle('hidden', view !== 'big6');
       el('view-builder').classList.toggle('hidden', view !== 'builder');
       el('view-database').classList.toggle('hidden', view !== 'database');
 
+      if (view === 'fixturesquad') renderNext5GwSquad();
+      if (view === 'allmatches') renderAllMatchesCenter();
       if (view === 'ratemyteam') renderRateMyTeam();
       if (view === 'big6') renderBig6Hub();
       if (view === 'builder') renderCustomBuilder();
       if (view === 'database') renderTable();
     });
   });
+
+  // Next 5 GWs Squad Controls (Formation & Horizon Switching)
+  document.querySelectorAll('.fix-formation-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.form;
+      state.fixtureSquadFormation = f;
+      computeNext5GwSquad();
+      renderNext5GwSquad();
+    });
+  });
+
+  document.querySelectorAll('.fix-horizon-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const h = parseInt(btn.dataset.horizon, 10);
+      state.fixtureSquadHorizon = h;
+      computeNext5GwSquad();
+      renderNext5GwSquad();
+    });
+  });
+
+  if (el('fixturesquad-model-select')) {
+    el('fixturesquad-model-select').addEventListener('change', (e) => {
+      state.fixtureSquadModel = e.target.value;
+      computeNext5GwSquad();
+      renderNext5GwSquad();
+    });
+  }
+
+  if (el('btn-fixturesquad-copy')) {
+    el('btn-fixturesquad-copy').addEventListener('click', () => {
+      if (state.fixtureSquad) {
+        state.customSquad = {
+          players: state.fixtureSquad.players.slice(),
+          formation: state.fixtureSquad.formation,
+          captainId: state.fixtureSquad.captain ? state.fixtureSquad.captain.id : null,
+          viceCaptainId: state.fixtureSquad.viceCaptain ? state.fixtureSquad.viceCaptain.id : null,
+        };
+        el('builder-formation-select').value = state.fixtureSquad.formation;
+        renderCustomBuilder();
+        syncDoctorWithCustomDraft();
+        el('nav-builder').click();
+      }
+    });
+  }
+
+  if (el('btn-fixturesquad-recompute')) {
+    el('btn-fixturesquad-recompute').addEventListener('click', () => {
+      computeNext5GwSquad();
+      renderNext5GwSquad();
+    });
+  }
+
+  // Match Center Event Listeners
+  if (el('match-gw-select')) {
+    el('match-gw-select').addEventListener('change', (e) => {
+      state.matchCenterGw = parseInt(e.target.value, 10);
+      renderAllMatchesCenter();
+    });
+  }
+
+  if (el('btn-match-prev-gw')) {
+    el('btn-match-prev-gw').addEventListener('click', () => {
+      let gw = parseInt(state.matchCenterGw || state.currentGw || 1, 10);
+      if (gw > 1) {
+        state.matchCenterGw = gw - 1;
+        if (el('match-gw-select')) el('match-gw-select').value = state.matchCenterGw;
+        renderAllMatchesCenter();
+      }
+    });
+  }
+
+  if (el('btn-match-next-gw')) {
+    el('btn-match-next-gw').addEventListener('click', () => {
+      let gw = parseInt(state.matchCenterGw || state.currentGw || 1, 10);
+      if (gw < 38) {
+        state.matchCenterGw = gw + 1;
+        if (el('match-gw-select')) el('match-gw-select').value = state.matchCenterGw;
+        renderAllMatchesCenter();
+      }
+    });
+  }
+
+  if (el('match-filter-team')) {
+    el('match-filter-team').addEventListener('change', (e) => {
+      state.matchCenterTeam = e.target.value;
+      renderAllMatchesCenter();
+    });
+  }
+
+  if (el('match-filter-status')) {
+    el('match-filter-status').addEventListener('change', (e) => {
+      state.matchCenterStatus = e.target.value;
+      renderAllMatchesCenter();
+    });
+  }
+
+  if (el('match-search')) {
+    el('match-search').addEventListener('input', (e) => {
+      state.matchCenterSearch = e.target.value;
+      renderAllMatchesCenter();
+    });
+  }
 
   // Strategy Cards Switcher
   document.querySelectorAll('.strategy-card').forEach((card) => {
