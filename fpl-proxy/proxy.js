@@ -7,7 +7,7 @@ const app = express();
 app.use(cors());
 
 // Serve static frontend files
-const frontendDir = path.join(__dirname, '..', 'Fantasy-PL');
+const frontendDir = path.join(__dirname, '..', 'public');
 app.use(express.static(frontendDir));
 
 // FPL CORS Proxy endpoint

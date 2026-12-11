@@ -1435,6 +1435,9 @@
   const FIXTURES_URL = 'https://fantasy.premierleague.com/api/fixtures/';
 
   const PROXY_LIST = [
+    ...(window.location.protocol.startsWith('http')
+      ? [{ name: 'App Proxy', build: (u) => `/proxy?url=${encodeURIComponent(u)}` }]
+      : []),
     { name: 'Local Proxy', build: (u) => `http://localhost:3001/proxy?url=${encodeURIComponent(u)}` },
     { name: 'CodeTabs',    build: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
     { name: 'cors.lol',    build: (u) => `https://api.cors.lol/url=${encodeURIComponent(u)}` },
